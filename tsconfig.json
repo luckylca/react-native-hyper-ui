@@ -11,7 +11,11 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.tsx",
-    "example/**/*.tsx"
+    "src/**/*.tsx"
+  ],
+  "exclude": [
+    "example",
+    "lib",
+    "node_modules"
   ]
 }

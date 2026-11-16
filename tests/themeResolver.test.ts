@@ -95,3 +95,53 @@ test('backdrop presentation is idempotent', () => {
     const twice = applyBackdropPresentation(once, true);
     assert.deepEqual(twice.colors, once.colors);
 });
+
+test('every structural role follows the backdrop, not just the surface group', () => {
+    // Regression: the adapter copied from the unadjusted theme and then
+    // overwrote background/surface/surfaceContainer/surfaceContainerHigh, so the
+    // remaining structural roles still described opaque backing while the page
+    // was translucent. Foreground roles deliberately do *not* move: text colour
+    // is chosen for the backdrop and stays valid across it.
+    const light = buildHyperTheme(false, TEST_FONTS);
+    const presented = applyBackdropPresentation(light, true);
+
+    const structural = [
+        'background',
+        'surface',
+        'surfaceVariant',
+        'surfaceContainer',
+        'surfaceContainerHigh',
+        'surfaceContainerHighest',
+        'outline',
+        'dividerLine',
+        'card',
+        'border',
+    ] as const;
+    for (const role of structural) {
+        assert.notEqual(presented.colors[role], light.colors[role], `${role} did not follow the backdrop`);
+    }
+
+    // The four the old code handled were not the whole story: six more moved.
+    const changed = Object.keys(presented.colors).filter(
+        (role) => presented.colors[role as keyof typeof presented.colors] !== light.colors[role as keyof typeof light.colors],
+    );
+    assert.equal(changed.length, structural.length);
+
+    // Foreground roles are shared with the backdrop palette by design.
+    assert.equal(presented.colors.onSurface, light.colors.onSurface);
+    assert.equal(presented.colors.primary, light.colors.primary);
+});
+
+test('the palette is a drop-in source for the application contract', () => {
+    // The adapter spreads `presented.colors` and adds only the alias roles, so
+    // every role the application names must already exist in the palette.
+    const light = buildHyperTheme(false, TEST_FONTS);
+    const applicationOwnedAliases = ['onBackdrop', 'onBackdropSecondary', 'divider'];
+    const applicationRoles = ['background', 'surface', 'surfaceVariant', 'onSurface', 'text', 'border', 'card'] as const;
+    for (const role of applicationRoles) {
+        assert.ok(role in light.colors, `${role} missing from the palette`);
+    }
+    for (const alias of applicationOwnedAliases) {
+        assert.ok(!(alias in light.colors), `${alias} should be application-owned, not a palette role`);
+    }
+});

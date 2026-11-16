@@ -114,9 +114,15 @@ npm test          # theme resolver, miuix token values, input label state, indep
 npm run build
 ```
 
-The independence test scans the package source for imports of any other UI
-library and for glass material types or branches, and asserts the manifest
-declares no such dependency and no ColorOS export.
+The independence test scans the package source and manifest. It asserts that this
+package imports no other UI library, carries no glass material types or branches,
+and declares no such dependency. There is no ColorOS export because ColorOS no
+longer exists: the application ships HyperOS and Liquid Glass as two peer
+packages, and a future visual language would be a third one.
+
+`npm run typecheck` covers library source only. The demo is a separate project
+with its own install and its own `tsconfig.json` — check it from `example/` with
+`npm run typecheck` after `npm install` there.
 
 ## License
 

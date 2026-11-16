@@ -66,3 +66,32 @@ test('HyperOS tokens are complete and keep miuix reference values', () => {
     assert.equal(componentTokens.switch.width, 49);
     assert.equal(componentTokens.navigationBar.topBarCollapsedHeight, 52);
 });
+
+test('a backdrop replaces the opaque surfaces the provider would otherwise paint', () => {
+    // Regression: the app resolved its theme with the wallpaper adjustment, then
+    // handed the library only `mode`. The provider re-resolved from scratch and
+    // laid opaque surfaces over the wallpaper. The fix carries the adjusted theme
+    // into the provider, so these values must actually differ.
+    const light = buildHyperTheme(false, TEST_FONTS);
+    const presented = applyBackdropPresentation(light, true);
+
+    assert.notEqual(presented.colors.background, light.colors.background);
+    assert.notEqual(presented.colors.surface, light.colors.surface);
+    // Everything the wallpaper does not touch must survive untouched.
+    assert.equal(presented.colors.primary, light.colors.primary);
+    assert.equal(presented.colors.onBackground, light.colors.onBackground);
+    assert.equal(presented.dark, light.dark);
+});
+
+test('a disabled backdrop returns the very same theme object', () => {
+    // The provider compares by identity to decide whether callers pre-resolved.
+    const light = buildHyperTheme(true, TEST_FONTS);
+    assert.equal(applyBackdropPresentation(light, false), light);
+});
+
+test('backdrop presentation is idempotent', () => {
+    const light = buildHyperTheme(false, TEST_FONTS);
+    const once = applyBackdropPresentation(light, true);
+    const twice = applyBackdropPresentation(once, true);
+    assert.deepEqual(twice.colors, once.colors);
+});

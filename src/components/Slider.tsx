@@ -4,8 +4,6 @@ import {
     sliderProgressIdle,
     sliderThumbScale,
 } from '../motion';
-import { GlassSurface } from '@newhu/react-native-liquid-glass';
-import { useSurfaceEnvironment } from './SurfaceEnvironmentContext';
 import { useTheme } from '../theme';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AccessibilityActionEvent, LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
@@ -13,7 +11,6 @@ import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
     runOnJS,
-    useAnimatedReaction,
     useAnimatedStyle,
     useDerivedValue,
     useSharedValue,
@@ -60,9 +57,7 @@ export const Slider = memo(function Slider({
     style,
 }: AppSliderProps) {
     const theme = useTheme();
-    const embeddedInGlassOverlay = useSurfaceEnvironment() === 'glassOverlay';
     const tokens = theme.components.slider;
-    const useGlassThumb = theme.presentation.controls.sliderThumb === 'glass' && theme.glass.enabled && !embeddedInGlassOverlay;
     const trackHeight = tokens.height;
     const range = Math.max(maximumValue - minimumValue, 0);
     const clampedValue = clamp(value, minimumValue, maximumValue);
@@ -73,24 +68,6 @@ export const Slider = memo(function Slider({
     const progress = useSharedValue(initialFraction);
     const currentValue = useSharedValue(clampedValue);
     const active = useSharedValue(0);
-    const glassPressProgress = useSharedValue(0);
-    useAnimatedReaction(
-        () => {
-            const valueTarget = range > 0
-                ? clamp((currentValue.value - minimumValue) / range, 0, 1)
-                : 0;
-            const valueIsSettling = Math.abs(progress.value - valueTarget) > 0.002;
-            return active.value === 1 || valueIsSettling ? 1 : 0;
-        },
-        (target, previous) => {
-            if (target === previous) return;
-            glassPressProgress.value = withSpring(
-                target,
-                { damping: 2 * Math.sqrt(1000), stiffness: 1000, mass: 1 },
-            );
-        },
-        [active, currentValue, glassPressProgress, minimumValue, progress, range],
-    );
     const startX = useSharedValue(0);
     const startY = useSharedValue(0);
     const activated = useSharedValue(0);
@@ -320,43 +297,13 @@ export const Slider = memo(function Slider({
                             width: knobRadius * 2,
                             height: knobRadius * 2,
                             borderRadius: knobRadius,
-                            backgroundColor: useGlassThumb
-                                ? 'transparent'
-                                : disabled
-                                    ? theme.colors.disabledOnPrimary
-                                    : theme.colors.onPrimary,
+                            backgroundColor: disabled
+                                ? theme.colors.disabledOnPrimary
+                                : theme.colors.onPrimary,
                         },
                         knobStyle,
                     ]}
-                >
-                    {useGlassThumb ? (
-                        <GlassSurface
-                            variant="tabSelectionLens"
-                            positioning="inFlow"
-                            sampling="local"
-                            pointerEvents="none"
-                            opticalProgress={glassPressProgress}
-                            materialOverrides={{
-                                referenceInteractionProfile: 'slider',
-                                referenceHighlightStyle: 'ambient',
-                                radius: 12,
-                                blurRadius: 8,
-                                refractionHeight: 10,
-                                refractionAmount: -14,
-                                saturation: 1,
-                                chromaticAberration: 1,
-                                highlightAlpha: 1,
-                                highlightWidth: 0.5 / 1.5,
-                                innerShadowStrength: 0.15,
-                                shadowOpacity: 0.05,
-                                shadowRadius: 4,
-                                shadowOffsetY: 4 / 6,
-                                surfaceColor: { light: '#FFFFFF', dark: '#FFFFFF' },
-                            }}
-                            style={{ width: knobRadius * 2, height: knobRadius * 2, borderRadius: knobRadius }}
-                        />
-                    ) : null}
-                </Animated.View>
+                />
             </Animated.View>
         </GestureDetector>
     );

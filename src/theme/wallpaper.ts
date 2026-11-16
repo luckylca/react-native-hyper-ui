@@ -1,4 +1,4 @@
-import type { AppTheme, ThemeWallpaperTokens } from './types';
+import type { HyperTheme, ThemeWallpaperTokens } from './types';
 
 export type WallpaperBlurLevel = 'off' | 'low' | 'medium' | 'high';
 
@@ -56,41 +56,7 @@ export const hyperosWallpaperTokens: ThemeWallpaperTokens = {
     colors: hyperosColors,
 };
 
-/** Compatibility ColorOS values are kept explicit so this family can evolve independently. */
-export const colorosWallpaperTokens: ThemeWallpaperTokens = {
-    ...hyperosWallpaperTokens,
-    colors: {
-        light: { ...hyperosColors.light },
-        dark: { ...hyperosColors.dark },
-    },
-};
-
-export const liquidGlassWallpaperTokens: ThemeWallpaperTokens = {
-    base,
-    scrim: {
-        light: 'rgba(235,242,251,0.28)',
-        dark: 'rgba(16,23,34,0.32)',
-    },
-    defaultBackdrop: 'ambient',
-    colors: {
-        light: {
-            ...hyperosColors.light,
-            surfaceVariant: 'rgba(242,247,253,0.76)',
-            surfaceContainer: 'rgba(248,251,255,0.88)',
-            surfaceContainerHigh: 'rgba(234,241,249,0.84)',
-            surfaceContainerHighest: 'rgba(221,232,243,0.92)',
-        },
-        dark: {
-            ...hyperosColors.dark,
-            surfaceVariant: 'rgba(29,38,53,0.78)',
-            surfaceContainer: 'rgba(31,42,58,0.88)',
-            surfaceContainerHigh: 'rgba(39,52,70,0.84)',
-            surfaceContainerHighest: 'rgba(52,67,88,0.9)',
-        },
-    },
-};
-
-export function applyBackdropPresentation(theme: AppTheme, enabled: boolean): AppTheme {
+export function applyBackdropPresentation<T extends HyperTheme>(theme: T, enabled: boolean): T {
     if (!enabled) return theme;
     const palette = theme.dark ? theme.wallpaper.colors.dark : theme.wallpaper.colors.light;
     return {
@@ -101,10 +67,14 @@ export function applyBackdropPresentation(theme: AppTheme, enabled: boolean): Ap
 
 export type BackdropSource = 'userWallpaper' | 'ambient' | 'themeColor';
 
-/** User wallpaper takes precedence over a family's built-in theme backdrop. */
-export function resolveBackdropSource(theme: AppTheme, hasUserWallpaper: boolean): BackdropSource {
-    if (hasUserWallpaper) return 'userWallpaper';
-    return theme.wallpaper.defaultBackdrop === 'ambient' ? 'ambient' : 'themeColor';
+/**
+ * Which backdrop the app paints behind HyperOS surfaces.
+ *
+ * HyperOS has no ambient scene of its own, so the answer is a user wallpaper
+ * when the application supplies one and the flat theme colour otherwise.
+ */
+export function resolveBackdropSource(_theme: HyperTheme, hasUserWallpaper: boolean): BackdropSource {
+    return hasUserWallpaper ? 'userWallpaper' : 'themeColor';
 }
 
 export function getWallpaperBlurRadius(level: WallpaperBlurLevel) {

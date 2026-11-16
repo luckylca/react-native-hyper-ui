@@ -1,5 +1,4 @@
 import { Icon, Text } from '../primitives';
-import { GlassSurface } from '@newhu/react-native-liquid-glass';
 import { topAppBarHide, topAppBarShow } from '../motion';
 import { useReducedMotionPreference } from '../motion/MotionProvider';
 import { useTheme } from '../theme';
@@ -46,10 +45,6 @@ export interface AppTopAppBarProps {
     expansion?: number;
     /** Render a back action at the left. */
     back?: (() => void) | boolean;
-    /** Selects the backdrop source for the optical backing; defaults to live route content. */
-    samplingSource?: 'routeScene' | 'themeBackdrop';
-    /** Diagnostic override for measuring the route without its optical backing. */
-    opticalBackingEnabled?: boolean;
     /** Trailing actions (right). */
     actions?: ReactNode;
     /** Optional left slot (nav). */
@@ -58,15 +53,11 @@ export interface AppTopAppBarProps {
 
 const HIDDEN_TRANSLATION_Y = 20;
 
-export const TopAppBar = React.memo(function TopAppBar({ title = '', largeTitle, subtitle, large = false, scrollY, expansion = 88, back, samplingSource = 'routeScene', opticalBackingEnabled = true, actions, navigation }: AppTopAppBarProps) {
+export const TopAppBar = React.memo(function TopAppBar({ title = '', largeTitle, subtitle, large = false, scrollY, expansion = 88, back, actions, navigation }: AppTopAppBarProps) {
     const theme = useTheme();
     const insets = useSafeAreaInsets();
-    const barHeight = insets.top + theme.components.navigationBar.topBarCollapsedHeight + (large ? 42 + (subtitle != null ? 20 : 0) : 0);
-    const floating = theme.presentation.topBar.mode === 'floating';
-    const hasGlassMaterial = theme.presentation.topBar.material === 'glass' && theme.glass.enabled;
-    const useGlassBacking = hasGlassMaterial && opticalBackingEnabled;
-    const titleColor = hasGlassMaterial ? theme.colors.onGlass : theme.colors.onBackground;
-    const subtitleColor = hasGlassMaterial ? theme.colors.onGlassSecondary : theme.colors.onSurfaceVariantSummary;
+    const titleColor = theme.colors.onBackground;
+    const subtitleColor = theme.colors.onSurfaceVariantSummary;
 
     const hasBack = back !== undefined && back !== false && back !== null;
 
@@ -103,27 +94,8 @@ export const TopAppBar = React.memo(function TopAppBar({ title = '', largeTitle,
                 />
             );
 
-    if (useGlassBacking) {
-        return (
-            <GlassSurface
-                variant="bar"
-                positioning={floating ? 'floating' : 'inFlow'}
-                sampling="backdrop"
-                samplingSource={samplingSource}
-                // The title has to sit above the glass. Left in flow it is composited
-                // into the lens, and routeScene sampling washes it out to a pale grey
-                // that is unreadable against the bar - visible on ThemeSet.
-                contentPlacement="aboveGlass"
-                inlineBackdrop
-                style={{ width: '100%', height: barHeight, backgroundColor: 'transparent' }}
-            >
-                {content}
-            </GlassSurface>
-        );
-    }
-
     return (
-        <View style={{ width: '100%', minHeight: hasGlassMaterial ? barHeight : undefined, backgroundColor: hasGlassMaterial ? 'transparent' : theme.colors.surface }}>
+        <View style={{ width: '100%', backgroundColor: theme.colors.surface }}>
             {content}
         </View>
     );

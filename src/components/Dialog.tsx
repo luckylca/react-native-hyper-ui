@@ -1,12 +1,10 @@
 import { Text } from '../primitives';
-import { GlassOverlay, GlassSurface } from '@newhu/react-native-liquid-glass';
-import { GlassOverlayContentScope } from './SurfaceEnvironmentContext';
 import { dialogContentExit, dialogDimEnter, dialogDimExit, dialogLargeEnter } from '../motion';
 import { useReducedMotionPreference } from '../motion/MotionProvider';
 import { useTheme } from '../theme';
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackHandler, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 /**
@@ -40,7 +38,6 @@ const LARGE_MIN_HEIGHT = 480;
 
 export const Dialog = React.memo(function Dialog({ visible = false, onClose, title, summary, closeOnClickModal = true, children }: AppDialogProps) {
     const theme = useTheme();
-    const usesGlassMaterial = theme.presentation.overlays.dialog === 'glass' && theme.glass.enabled;
     const reducedMotion = useReducedMotionPreference();
     const dialogBackground = theme.colors.surfaceContainer;
     const c = theme.components.dialog;
@@ -94,74 +91,40 @@ export const Dialog = React.memo(function Dialog({ visible = false, onClose, tit
         if (closeOnClickModal) handleClose();
     }, [closeOnClickModal, handleClose]);
 
-    useEffect(() => {
-        if (!usesGlassMaterial || !rendered) return;
-        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-            handleClose();
-            return true;
-        });
-        return () => subscription.remove();
-    }, [usesGlassMaterial, rendered, handleClose]);
-
     const content = (
                 <Animated.View
                     style={[{ flex: 1, padding: c.outsideMargin, justifyContent: 'center' }, dimStyle]}
                 >
                     <Pressable style={StyleSheet.absoluteFill} onPress={handleBackdrop} />
-                    <Animated.View style={largeStyle}>
-                        <GlassSurface
-                            variant="dialog"
-                            positioning="floating"
-                            sampling="backdrop"
-                            inlineBackdrop
-                            intrinsicInlineBackdrop
-                            placement="center"
-                            bottomInset={c.outsideMargin}
-                            animatedStyle={largeStyle}
-                            zIndex={101}
+                    <Animated.View style={[{ alignSelf: 'center', width: '100%', maxWidth: c.maxWidth }, largeStyle]}>
+                        <View
                             style={{
-                                alignSelf: 'center',
                                 width: '100%',
-                                maxWidth: c.maxWidth,
                                 maxHeight: isLarge ? (windowH * 2) / 3 : windowH - c.outsideMargin * 2,
                                 borderRadius: c.radius,
                                 backgroundColor: dialogBackground,
-                                overflow: 'hidden',
-                            }}
-                            contentStyle={{
-                                width: '100%',
-                                maxHeight: isLarge ? (windowH * 2) / 3 : windowH - c.outsideMargin * 2,
                                 padding: c.padding,
                                 overflow: 'hidden',
                             }}
-                            placeholderChildren={null}
                         >
                             {title != null && (
-                                <Text type="title4" weight="medium" color={usesGlassMaterial ? theme.colors.onGlass : theme.colors.onBackground} style={{ marginBottom: theme.spacing.md, textAlign: 'center' }}>
+                                <Text type="title4" weight="medium" color={theme.colors.onBackground} style={{ marginBottom: theme.spacing.md, textAlign: 'center' }}>
                                     {title}
                                 </Text>
                             )}
                             {summary != null && (
-                                <Text type="body1" color={usesGlassMaterial ? theme.colors.onGlassSecondary : theme.colors.onSurfaceSecondary} style={{ marginBottom: theme.spacing.md, textAlign: 'center' }}>
+                                <Text type="body1" color={theme.colors.onSurfaceSecondary} style={{ marginBottom: theme.spacing.md, textAlign: 'center' }}>
                                     {summary}
                                 </Text>
                             )}
-                            {/* Same scope as BottomSheet: the card is already a
-                                glass surface, so its children must not nest a
-                                second glass control. Nested glass buttons were
-                                unreachable for touch, which is why the dialog's
-                                buttons never showed any press feedback. */}
-                            <GlassOverlayContentScope>
-                                <View>
-                                    {typeof children === 'function' ? (children as (close: () => void) => ReactNode)(handleClose) : children}
-                                </View>
-                            </GlassOverlayContentScope>
-                        </GlassSurface>
+                            <View>
+                                {typeof children === 'function' ? (children as (close: () => void) => ReactNode)(handleClose) : children}
+                            </View>
+                        </View>
                     </Animated.View>
                 </Animated.View>
     );
 
-    if (usesGlassMaterial) return rendered ? <GlassOverlay>{content}</GlassOverlay> : null;
     return (
         <Modal
             transparent

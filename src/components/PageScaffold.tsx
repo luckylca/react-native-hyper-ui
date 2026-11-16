@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { FlashList } from '@shopify/flash-list';
 import type { FlashListProps, FlashListRef, ListRenderItem } from '@shopify/flash-list';
-import { RouteGlassCaptureScope, RouteGlassCaptureSource } from '@newhu/react-native-liquid-glass';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import type { FlatListProps, ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,13 +15,9 @@ export function usePageContentInset() {
 
 export interface PageScaffoldProps {
     topBar?: React.ReactNode;
-    /** Debug A/B: omit the live route source; backdrop Glass then falls back to the theme provider. */
-    routeBackdropCaptureEnabled?: boolean;
     /** Full top bar height, including the safe area. Defaults to the compact bar. */
     topBarHeight?: number;
     /** Search or another theme-governed functional accessory. */
-    /** Whether this page is the visible one. Inactive pages stop publishing glass. */
-    active?: boolean;
     searchAccessory?: React.ReactNode;
     searchAccessoryHeight?: number;
     searchAccessoryTopSpacing?: number;
@@ -34,9 +29,7 @@ export interface PageScaffoldProps {
 /** Applies theme-level page composition while keeping page content shared. */
 export const PageScaffold = React.memo(function PageScaffold({
     topBar,
-    routeBackdropCaptureEnabled = true,
     topBarHeight,
-    active = true,
     searchAccessory,
     searchAccessoryHeight,
     searchAccessoryTopSpacing,
@@ -46,46 +39,30 @@ export const PageScaffold = React.memo(function PageScaffold({
 }: PageScaffoldProps) {
     const theme = useTheme();
     const insets = useSafeAreaInsets();
-    const floatingTopBar = theme.presentation.topBar.mode === 'floating';
-    const floatingSearch = theme.presentation.search.defaultMode === 'floating';
-    const resolvedTopBarHeight = topBarHeight ?? insets.top + theme.components.navigationBar.topBarCollapsedHeight;
-    const topBarInset = topBar && floatingTopBar && theme.presentation.topBar.contentUnderlay ? resolvedTopBarHeight : 0;
-    const accessoryHeight = searchAccessoryHeight ?? theme.components.searchBar.minHeight;
     const accessoryTopSpacing = searchAccessoryTopSpacing ?? theme.spacing.sm;
     const accessoryBottomSpacing = searchAccessoryBottomSpacing ?? theme.spacing.sm;
-    const searchInset = searchAccessory && floatingSearch
-        ? insets.top + accessoryTopSpacing + accessoryHeight + accessoryBottomSpacing
-        : 0;
-    const contentInset = topBarInset + searchInset;
-    const transparentPage = theme.presentation.page.background === 'transparent';
+    // HyperOS composes pages in flow: the bar and the search accessory occupy
+    // real layout height, so content needs no synthetic inset.
+    const contentInset = 0;
 
-    const scaffold = (
-        <View style={[{ flex: 1, backgroundColor: theme.colors.surface }, style, transparentPage ? { backgroundColor: 'transparent' } : undefined]}>
-            <View
-                pointerEvents="box-none"
-                style={floatingTopBar ? { position: 'absolute', left: 0, right: 0, top: 0, zIndex: 20 } : undefined}
-            >
+    return (
+        <View style={[{ flex: 1, backgroundColor: theme.colors.surface }, style]}>
+            <View pointerEvents="box-none">
                 {topBar}
             </View>
             {searchAccessory ? (
                 <View
-                    pointerEvents={floatingSearch ? 'box-none' : 'auto'}
-                    style={floatingSearch
-                        ? { position: 'absolute', left: 0, right: 0, top: insets.top + accessoryTopSpacing, zIndex: 10 }
-                        : { paddingTop: insets.top + accessoryTopSpacing, paddingBottom: accessoryBottomSpacing }}
+                    pointerEvents="auto"
+                    style={{ paddingTop: accessoryTopSpacing, paddingBottom: accessoryBottomSpacing }}
                 >
                     {searchAccessory}
                 </View>
             ) : null}
             <ContentInsetContext.Provider value={contentInset}>
-                <View style={{ flex: 1 }}>
-                    {routeBackdropCaptureEnabled ? <RouteGlassCaptureSource>{children}</RouteGlassCaptureSource> : children}
-                </View>
+                <View style={{ flex: 1 }}>{children}</View>
             </ContentInsetContext.Provider>
         </View>
     );
-
-    return routeBackdropCaptureEnabled ? <RouteGlassCaptureScope active={active}>{scaffold}</RouteGlassCaptureScope> : scaffold;
 });
 
 /** ScrollView that reserves the initial space below a floating TopAppBar. */

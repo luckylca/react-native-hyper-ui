@@ -1,8 +1,7 @@
-/** Platform-independent family and appearance selection shared by the registry. */
-export function resolveThemeVariant<Name extends string, Theme>(
-    registry: Readonly<Record<Name, { light: Theme; dark: Theme }>>,
-    name: Name,
+/** Platform-independent light/dark selection shared by the HyperOS theme registry. */
+export function resolveThemeVariant<Theme>(
+    variants: Readonly<{ light: Theme; dark: Theme }>,
     dark: boolean,
 ): Theme {
-    return registry[name][dark ? 'dark' : 'light'];
+    return variants[dark ? 'dark' : 'light'];
 }

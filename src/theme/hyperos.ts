@@ -1,11 +1,11 @@
 import { Platform } from 'react-native';
-import { componentTokens, darkColors, lightColors, noGlassTokens, opacity, radius, spacing, typography } from './tokens';
+import { componentTokens, darkColors, lightColors, opacity, radius, spacing, typography } from './tokens';
 import { hyperosPresentation } from './presentation';
 import { hyperosWallpaperTokens } from './wallpaper';
-import type { AppTheme, ThemeFonts } from './types';
+import type { HyperTheme, ThemeFonts } from './types';
 
 /**
- * HyperOS / Miuix theme — the first official theme of this Design System.
+ * HyperOS / Miuix theme — the only visual language this package implements.
  *
  * Visual reference:
  *   miuix-vue/src/theme/tokens.scss (1:1 port of miuix Colors.kt / TextStyles.kt)
@@ -16,12 +16,12 @@ import type { AppTheme, ThemeFonts } from './types';
 
 const fonts: ThemeFonts = {
     regular: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' })!, fontWeight: '400' },
-    medium: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' })!, fontWeight: '500' },
+    medium: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif-medium' })!, fontWeight: '500' },
     bold: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' })!, fontWeight: '700' },
     heavy: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' })!, fontWeight: '800' },
 };
 
-const hyperosTheme = (dark: boolean): AppTheme => ({
+const hyperosTheme = (dark: boolean): HyperTheme => ({
     name: 'hyperos',
     dark,
     colors: dark ? darkColors : lightColors,
@@ -32,12 +32,11 @@ const hyperosTheme = (dark: boolean): AppTheme => ({
     components: componentTokens,
     presentation: hyperosPresentation,
     wallpaper: hyperosWallpaperTokens,
-    glass: noGlassTokens,
     fonts,
 });
 
 /** HyperOS light theme. */
-export const hyperosLightTheme: AppTheme = hyperosTheme(false);
+export const hyperosLightTheme: HyperTheme = hyperosTheme(false);
 
 /** HyperOS dark theme. */
-export const hyperosDarkTheme: AppTheme = hyperosTheme(true);
+export const hyperosDarkTheme: HyperTheme = hyperosTheme(true);

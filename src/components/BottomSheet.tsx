@@ -1,12 +1,10 @@
 import { Text } from '../primitives';
-import { glassController, GlassOverlay, GlassSurface, useGlassProviderId } from '@newhu/react-native-liquid-glass';
 import { bottomSheetEnter, bottomSheetSettle, linearEasing, sheetHandlePress, sheetHandleRelease } from '../motion';
 import { useReducedMotionPreference } from '../motion/MotionProvider';
 import { useTheme } from '../theme';
-import { GlassOverlayContentScope } from './SurfaceEnvironmentContext';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { BackHandler, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,7 +43,6 @@ export interface AppBottomSheetProps {
 
 const DISMISS_THRESHOLD = 150;
 const UPWARD_DAMPING = 0.1;
-const FROZEN_SHEET_MATERIAL_OVERRIDE = { blurRadius: 0 } as const;
 
 export const BottomSheet = React.memo(function BottomSheet({
     visible = false,
@@ -60,13 +57,11 @@ export const BottomSheet = React.memo(function BottomSheet({
     children,
 }: AppBottomSheetProps) {
     const theme = useTheme();
-    const usesGlassMaterial = theme.presentation.overlays.sheet === 'glass' && theme.glass.enabled;
     const reducedMotion = useReducedMotionPreference();
     const c = theme.components.bottomSheet;
     const { height: windowH } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const sheetBackground = theme.colors.surfaceContainer;
-    const providerId = useGlassProviderId();
 
     const [rendered, setRendered] = useState(visible);
     const openAnimationStarted = useRef(false);
@@ -75,15 +70,13 @@ export const BottomSheet = React.memo(function BottomSheet({
     const dimOpacity = useSharedValue(0);
     const handlePressed = useSharedValue(0);
     const handleDismissed = useCallback(() => {
-        if (usesGlassMaterial) glassController.resume(providerId);
         onDismissed?.();
-    }, [onDismissed, providerId, usesGlassMaterial]);
+    }, [onDismissed]);
 
     useLayoutEffect(() => {
         if (visible) {
             if (!openAnimationStarted.current) {
                 openAnimationStarted.current = true;
-                if (usesGlassMaterial) glassController.prepareFrozenBackdrop(providerId, 32);
                 setRendered(true);
                 sheetY.value = windowH;
                 dimOpacity.value = 0;
@@ -115,22 +108,13 @@ export const BottomSheet = React.memo(function BottomSheet({
                 dimOpacity.value = withTiming(0, { duration: 250, easing: linearEasing });
             }
         }
-    }, [visible, usesGlassMaterial, providerId, windowH, rendered, animationsEnabled, reducedMotion, sheetY, dimOpacity, handleDismissed]);
+    }, [visible, windowH, rendered, animationsEnabled, reducedMotion, sheetY, dimOpacity, handleDismissed]);
 
     const dragY = useSharedValue(0);
 
     const handleClose = useCallback(() => {
         onClose?.();
     }, [onClose]);
-
-    useEffect(() => {
-        if (!usesGlassMaterial || !rendered) return;
-        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-            handleClose();
-            return true;
-        });
-        return () => subscription.remove();
-    }, [usesGlassMaterial, rendered, handleClose]);
 
     const pan = Gesture.Pan()
         .enabled(visible && rendered)
@@ -205,13 +189,13 @@ export const BottomSheet = React.memo(function BottomSheet({
             {/* Drag handle area (only this region drags, like the source) */}
             <GestureDetector gesture={pan}>
                 <View style={{ height: theme.spacing.xl, alignItems: 'center', justifyContent: 'center' }}>
-                    <Animated.View style={[{ height: c.handleHeight, borderRadius: 2, backgroundColor: usesGlassMaterial ? theme.colors.onGlassMuted : theme.colors.onSurfaceVariantSummary }, handleStyle]} />
+                    <Animated.View style={[{ height: c.handleHeight, borderRadius: 2, backgroundColor: theme.colors.onSurfaceVariantSummary }, handleStyle]} />
                 </View>
             </GestureDetector>
             {(title != null || startAction != null || endAction != null) && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 6, paddingBottom: 12 }}>
                     <View style={{ flex: 0, justifyContent: 'flex-start' }}>{startAction}</View>
-                    <Text type="title4" weight="medium" color={usesGlassMaterial ? theme.colors.onGlass : theme.colors.onSurface} style={{ flex: 1, textAlign: 'center' }}>
+                    <Text type="title4" weight="medium" color={theme.colors.onSurface} style={{ flex: 1, textAlign: 'center' }}>
                         {title}
                     </Text>
                     <View style={{ flex: 0, justifyContent: 'flex-end', marginLeft: 'auto' }}>{endAction}</View>
@@ -228,41 +212,28 @@ export const BottomSheet = React.memo(function BottomSheet({
         <GestureHandlerRootView style={{ flex: 1 }}>
                     <Animated.View style={[{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }, dimStyle]}>
                         <Pressable style={StyleSheet.absoluteFill} onPress={closeOnClickModal && allowDismiss ? handleClose : undefined} />
-                        <GlassSurface
-                            variant="sheet"
-                            positioning="floating"
-                            sampling="backdrop"
-                            samplingSource="routeScene"
-                            materialOverrides={usesGlassMaterial ? FROZEN_SHEET_MATERIAL_OVERRIDE : undefined}
-                            placement="bottom"
-                            animatedStyle={sheetStyle}
-                            zIndex={101}
-                            style={{
-                                width: '100%',
-                                maxWidth: c.maxWidth,
-                                maxHeight: windowH - insets.top - 24,
-                                borderTopLeftRadius: c.radius,
-                                borderTopRightRadius: c.radius,
-                                backgroundColor: sheetBackground,
-                                overflow: 'hidden',
-                            }}
-                            contentStyle={{
-                                width: '100%',
-                                maxHeight: windowH - insets.top - 24,
-                                paddingHorizontal: c.horizontalPadding,
-                                paddingBottom: insets.bottom,
-                                overflow: 'hidden',
-                            }}
+                        <Animated.View
+                            style={[
+                                {
+                                    width: '100%',
+                                    maxWidth: c.maxWidth,
+                                    maxHeight: windowH - insets.top - 24,
+                                    borderTopLeftRadius: c.radius,
+                                    borderTopRightRadius: c.radius,
+                                    backgroundColor: sheetBackground,
+                                    paddingHorizontal: c.horizontalPadding,
+                                    paddingBottom: insets.bottom,
+                                    overflow: 'hidden',
+                                },
+                                sheetStyle,
+                            ]}
                         >
-                            {usesGlassMaterial ? (
-                                <GlassOverlayContentScope>{sheetBody}</GlassOverlayContentScope>
-                            ) : sheetBody}
-                        </GlassSurface>
+                            {sheetBody}
+                        </Animated.View>
                     </Animated.View>
         </GestureHandlerRootView>
     );
 
-    if (usesGlassMaterial) return rendered ? <GlassOverlay>{content}</GlassOverlay> : null;
     return (
         <Modal transparent statusBarTranslucent animationType="none" visible={rendered} onRequestClose={handleClose}>
             {content}

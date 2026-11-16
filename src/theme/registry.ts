@@ -1,16 +1,23 @@
-import { colorosDarkTheme, colorosLightTheme } from './coloros';
 import { hyperosDarkTheme, hyperosLightTheme } from './hyperos';
-import { liquidGlassDarkTheme, liquidGlassLightTheme } from './liquidGlass';
 import { resolveThemeVariant } from './registryCore';
-import type { AppTheme, ThemeName } from './types';
+import type { HyperTheme } from './types';
 
-export const themeRegistry: Record<ThemeName, { light: AppTheme; dark: AppTheme }> = {
-    hyperos: { light: hyperosLightTheme, dark: hyperosDarkTheme },
-    coloros: { light: colorosLightTheme, dark: colorosDarkTheme },
-    liquidGlass: { light: liquidGlassLightTheme, dark: liquidGlassDarkTheme },
+/** The only appearance variant table this package owns. */
+export const hyperThemeVariants: Readonly<Record<'light' | 'dark', HyperTheme>> = {
+    light: hyperosLightTheme,
+    dark: hyperosDarkTheme,
 };
 
-/** The only family/appearance resolver used by the app, previews, and providers. */
-export function resolveBaseTheme(name: ThemeName, dark: boolean): AppTheme {
-    return resolveThemeVariant(themeRegistry, name, dark);
+/** Resolve the HyperOS theme for the current appearance. */
+export function resolveHyperTheme(dark: boolean): HyperTheme {
+    return resolveThemeVariant(hyperThemeVariants, dark);
+}
+
+/**
+ * @deprecated Use {@link resolveHyperTheme}. `name` is ignored: this package
+ * only implements HyperOS. Accepted so callers migrating off the old
+ * multi-family registry keep compiling while they delete the family argument.
+ */
+export function resolveBaseTheme(_name: unknown, dark: boolean): HyperTheme {
+    return resolveHyperTheme(dark);
 }

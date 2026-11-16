@@ -2,21 +2,17 @@ import { PressIndication } from '../primitives';
 import { cardSink, cardTilt } from '../motion';
 import { useReducedMotionPreference } from '../motion/MotionProvider';
 import { useTheme } from '../theme';
-import { useSurfaceEnvironment } from './SurfaceEnvironmentContext';
 import { Surface } from '../primitives/Surface';
-import type { SurfaceMaterialMode } from '../primitives/Surface';
-import type { GlassVariant } from '@newhu/react-native-liquid-glass';
-import type { GlassSurfaceRole } from '@newhu/react-native-liquid-glass';
 import React, { useCallback, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { AnimatedStyle, SharedValue } from 'react-native-reanimated';
 
 /**
- * Material and interaction are independent: static cards keep their themed
- * Glass/solid surface without mounting Pressable or press animation state.
+ * Interaction is independent of the surface: static cards keep their themed
+ * HyperOS surface without mounting Pressable or press animation state.
  */
 export type CardFeedback = 'none' | 'sink' | 'tilt';
 
@@ -24,8 +20,6 @@ export interface AppCardProps {
     feedback?: CardFeedback;
     showIndication?: boolean;
     holdDown?: boolean;
-    glassVariant?: GlassVariant;
-    surfaceRole?: GlassSurfaceRole;
     accessibilityLabel?: string;
     onPress?: () => void;
     onPressIn?: () => void;
@@ -55,8 +49,6 @@ export const Card = React.memo(function Card(props: AppCardProps) {
 Card.displayName = 'HyperCard';
 
 function CardSurface({
-    glassVariant,
-    surfaceRole,
     contentStyle,
     animatedStyle,
     centeredTransformOrigin,
@@ -64,32 +56,19 @@ function CardSurface({
     showIndication,
     pressed,
     children,
-}: Pick<AppCardProps, 'glassVariant' | 'surfaceRole' | 'contentStyle' | 'showIndication' | 'children'> & {
+}: Pick<AppCardProps, 'contentStyle' | 'showIndication' | 'children'> & {
     style?: AppCardProps['style'];
     animatedStyle?: AnimatedStyle<ViewStyle>;
     centeredTransformOrigin?: boolean;
     pressed?: SharedValue<number>;
 }) {
     const theme = useTheme();
-    const surfaceEnvironment = useSurfaceEnvironment();
     const radius = theme.components.card.radius;
-    const themedGlass = theme.presentation.content.cardMaterial === 'glass' && theme.glass.enabled;
-    const embeddedInGlassOverlay = themedGlass && surfaceEnvironment === 'glassOverlay';
-    const material: SurfaceMaterialMode = themedGlass && !embeddedInGlassOverlay
-        ? 'glass'
-        : embeddedInGlassOverlay ? 'overlayTint' : 'solid';
 
     return (
         <Surface
-            material={material}
-            glassVariant={glassVariant}
-            surfaceRole={surfaceRole}
             radius={radius}
-            backgroundColor={embeddedInGlassOverlay
-                ? theme.glass.tint[theme.dark ? 'dark' : 'light']
-                : theme.colors.surfaceContainer}
-            borderWidth={embeddedInGlassOverlay ? StyleSheet.hairlineWidth : 0}
-            borderColor={embeddedInGlassOverlay ? theme.colors.dividerLine : 'transparent'}
+            backgroundColor={theme.colors.surfaceContainer}
             contentStyle={contentStyle}
             animatedStyle={animatedStyle}
             centeredTransformOrigin={centeredTransformOrigin}
@@ -105,8 +84,6 @@ function CardSurface({
 function StaticCardSurface(props: AppCardProps) {
     return (
         <CardSurface
-            glassVariant={props.glassVariant}
-            surfaceRole={props.surfaceRole}
             contentStyle={props.contentStyle}
             style={props.style}
             showIndication={false}
@@ -139,7 +116,7 @@ function PressOnlyCard(props: AppCardProps) {
             onLongPress={props.onLongPress ? handleLongPress : undefined}
             style={props.style}
         >
-            <CardSurface glassVariant={props.glassVariant} surfaceRole={props.surfaceRole} contentStyle={props.contentStyle} showIndication={false}>
+            <CardSurface contentStyle={props.contentStyle} showIndication={false}>
                 {props.children}
             </CardSurface>
         </Pressable>
@@ -179,8 +156,6 @@ function IndicationCard(props: AppCardProps) {
             style={props.style}
         >
             <CardSurface
-                glassVariant={props.glassVariant}
-                surfaceRole={props.surfaceRole}
                 contentStyle={props.contentStyle}
                 showIndication
                 pressed={pressed}
@@ -230,8 +205,6 @@ function SinkCard(props: AppCardProps) {
             style={props.style}
         >
             <CardSurface
-                glassVariant={props.glassVariant}
-                surfaceRole={props.surfaceRole}
                 contentStyle={props.contentStyle}
                 animatedStyle={animatedStyle}
                 showIndication={props.showIndication}
@@ -253,8 +226,6 @@ function LatchedSinkCard(props: AppCardProps) {
     return (
         <Animated.View style={props.style}>
             <CardSurface
-                glassVariant={props.glassVariant}
-                surfaceRole={props.surfaceRole}
                 contentStyle={props.contentStyle}
                 animatedStyle={animatedStyle}
                 showIndication={false}
@@ -326,8 +297,6 @@ function TiltCard(props: AppCardProps) {
             style={props.style}
         >
             <CardSurface
-                glassVariant={props.glassVariant}
-                surfaceRole={props.surfaceRole}
                 contentStyle={props.contentStyle}
                 animatedStyle={animatedStyle}
                 centeredTransformOrigin

@@ -4,7 +4,6 @@ import { useTheme } from '../theme';
 import React, { useCallback } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring } from 'react-native-reanimated';
-import { GlassSurface } from '@newhu/react-native-liquid-glass';
 
 /**
  * Design System Switch — self-drawn (not the RN system switch).
@@ -28,27 +27,20 @@ export interface AppSwitchProps {
     disabled?: boolean;
     /** 在整行可点击时关闭开关自身手势，避免一次点击触发两次切换。 */
     interactive?: boolean;
-    /** Solid outer backdrop for the reference CombinedBackdrop path inside a card. */
-    referenceBackdropColor?: string;
 }
 
-const LEGACY_THUMB_TRAVEL = 21; // 25 - 4
+const THUMB_TRAVEL = 21; // 25 - 4
 const SCALE_HOVER_PRESS = 1.127;
-// Pinned LiquidToggle (DampedDragAnimation.kt) drives the knob layer to
-// scale 1.5 while pressed — a much larger pop than the Miuix hover scale, and
-// the reason the reference knob visibly balloons under the finger.
-const SCALE_REFERENCE_PRESS = 1.5;
 
-export const Switch = React.memo(function Switch({ value = false, onValueChange, disabled = false, interactive = true, referenceBackdropColor }: AppSwitchProps) {
+export const Switch = React.memo(function Switch({ value = false, onValueChange, disabled = false, interactive = true }: AppSwitchProps) {
     const theme = useTheme();
     const reducedMotion = useReducedMotionPreference();
     const c = theme.components.switch;
-    const referenceGlass = theme.name === 'liquidGlass';
-    const trackWidth = referenceGlass ? 64 : c.width;
-    const thumbWidth = referenceGlass ? 40 : c.thumbSize;
-    const thumbHeight = referenceGlass ? 24 : c.thumbSize;
+    const trackWidth = c.width;
+    const thumbWidth = c.thumbSize;
+    const thumbHeight = c.thumbSize;
     const thumbInset = (c.height - thumbHeight) / 2;
-    const thumbTravel = referenceGlass ? trackWidth - thumbWidth - 4 : LEGACY_THUMB_TRAVEL;
+    const thumbTravel = THUMB_TRAVEL;
     const dragHalf = thumbTravel / 2;
 
     const pressed = useSharedValue(0);
@@ -69,13 +61,7 @@ export const Switch = React.memo(function Switch({ value = false, onValueChange,
     }, [disabled, onValueChange, checked]);
 
     // ---- track color (spring-driven) ----
-    const referenceTrackOff = theme.dark ? 'rgba(120,120,128,0.36)' : 'rgba(120,120,128,0.2)';
-    const referenceTrackOn = theme.dark ? '#30D158' : '#34C759';
-    const trackTarget = referenceGlass
-        ? checked
-            ? referenceTrackOn
-            : referenceTrackOff
-        : disabled
+    const trackTarget = disabled
         ? checked
             ? theme.colors.disabledPrimary
             : theme.colors.disabledSecondary
@@ -93,9 +79,7 @@ export const Switch = React.memo(function Switch({ value = false, onValueChange,
         return reducedMotion ? baseX : withSpring(baseX, switchThumbOffset);
     });
 
-    const toggleFraction = useDerivedValue(() => Math.max(0, Math.min(1, thumbX.value / thumbTravel)), [thumbTravel, thumbX]);
-
-    const pressScale = referenceGlass ? SCALE_REFERENCE_PRESS : SCALE_HOVER_PRESS;
+    const pressScale = SCALE_HOVER_PRESS;
 
     const thumbScale = useDerivedValue(() => {
         if (disabled) return 1;
@@ -109,12 +93,6 @@ export const Switch = React.memo(function Switch({ value = false, onValueChange,
     const thumbStyle = useAnimatedStyle(() => ({
         transform: [{ translateX: thumbX.value }, { scale: thumbScale.value }],
     }));
-
-    const glassPressProgress = useDerivedValue(() => {
-        const interactionIsActive = pressed.value === 1 || dragging.value === 1 || Math.abs(thumbX.value - baseX) > 0.5;
-        const target: number = interactionIsActive ? 1 : 0;
-        return reducedMotion ? target : withSpring(target, { damping: 2 * Math.sqrt(1000), stiffness: 1000, mass: 1 });
-    }, [baseX, dragging, pressed, reducedMotion, thumbX]);
 
     const thumbColor = disabled
         ? checked
@@ -192,48 +170,12 @@ export const Switch = React.memo(function Switch({ value = false, onValueChange,
                         width: thumbWidth,
                         height: thumbHeight,
                         borderRadius: thumbHeight / 2,
-                        backgroundColor: referenceGlass ? 'transparent' : thumbColor,
+                        backgroundColor: thumbColor,
                     },
                     thumbStyle,
                 ]}
-            >
-                {referenceGlass ? (
-                    <GlassSurface
-                        variant="control"
-                        positioning="inFlow"
-                        sampling="backdrop"
-                        interactive={false}
-                        pointerEvents="none"
-                        opticalProgress={glassPressProgress}
-                        opticalToggleFraction={toggleFraction}
-                        materialOverrides={{
-                            opticsModel: 'referenceParity',
-                            referenceHighlightStyle: 'ambient',
-                            referenceInteractionProfile: 'toggle',
-                            referenceToggleTrackColorOff: referenceTrackOff,
-                            referenceToggleTrackColorOn: referenceTrackOn,
-                            referenceToggleTrackWidth: trackWidth,
-                            referenceToggleTrackHeight: c.height,
-                            referenceToggleSolidBackdropColor: referenceBackdropColor,
-                            radius: 12,
-                            blurRadius: 8,
-                            refractionHeight: 5,
-                            refractionAmount: -10,
-                            saturation: 1,
-                            chromaticAberration: 1,
-                            highlightAlpha: 1,
-                            highlightWidth: 0.5 / 1.5,
-                            innerShadowStrength: 0.15,
-                            shadowOpacity: 0.05,
-                            shadowRadius: 4,
-                            shadowOffsetY: 4 / 6,
-                            surfaceColor: { light: '#FFFFFF', dark: '#FFFFFF' },
-                        }}
-                        style={{ position: 'absolute', left: 0, top: 0, width: thumbWidth, height: thumbHeight, borderRadius: thumbHeight / 2 }}
-                    />
-                ) : null}
-            </Animated.View>
-            {!checked && !referenceGlass ? (
+            />
+            {!checked ? (
                 <Animated.View
                     pointerEvents="none"
                     style={{

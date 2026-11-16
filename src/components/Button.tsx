@@ -1,14 +1,15 @@
 import { PressIndication, Text } from '../primitives';
-import { GlassSurface, useGlassPressMotion } from '@newhu/react-native-liquid-glass';
 import { useTheme } from '../theme';
-import { useSurfaceEnvironment } from './SurfaceEnvironmentContext';
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { folmeSpring } from '../motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+/** HyperOS press feedback for an opaque control: a small sink plus the veil. */
+const BUTTON_PRESS_SINK = folmeSpring(0.8, 600);
 
 /**
  * Design System Button.
@@ -21,8 +22,8 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * Primary bg primary / text onPrimary.
  * Disabled Default bg disabledSecondaryVariant / text disabledOnSecondaryVariant;
  * Disabled Primary bg disabledPrimaryButton / text disabledOnPrimaryButton.
- * Press = MiuixIndication alpha overlay (onBackground, 0.10, 120ms linear).
- * NO scale, NO shadow, NO gradient, NO blur.
+ * Press = MiuixIndication alpha overlay (onBackground, 0.18, 120ms linear) plus a
+ * small scale sink. NO shadow, NO gradient, NO blur.
  */
 
 export type ButtonType = 'default' | 'primary';
@@ -39,15 +40,13 @@ export interface AppButtonProps {
 
 export const Button = memo(function Button({ type = 'default', onPress, disabled, style, contentStyle, children }: AppButtonProps) {
     const theme = useTheme();
-    const embeddedInGlassOverlay = useSurfaceEnvironment() === 'glassOverlay';
     const c = theme.components.button;
-    const useGlassMaterial = theme.presentation.controls.buttonMaterial === 'glass' && theme.glass.enabled && !embeddedInGlassOverlay;
-    const pressMotion = useGlassPressMotion();
-    // Non-glass buttons have no native optics to animate, so the press shows as
-    // a small scale plus the veil; glass buttons keep the native optical press.
+    const pressed = useSharedValue(0);
+    // Opaque HyperOS buttons have no native optics to animate, so the press
+    // shows as a small scale plus the veil.
     const pressScaleStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: useGlassMaterial ? 1 : 1 - pressMotion.progress.value * 0.035 }],
-    }), [useGlassMaterial, pressMotion.progress]);
+        transform: [{ scale: disabled ? 1 : withSpring(pressed.value === 1 ? 0.965 : 1, BUTTON_PRESS_SINK) }],
+    }), [disabled]);
 
     const backgroundColor = disabled
         ? type === 'primary'
@@ -57,40 +56,24 @@ export const Button = memo(function Button({ type = 'default', onPress, disabled
             ? theme.colors.primary
             : theme.colors.secondaryVariant;
 
-    const materialTextColor = disabled
+    const textColor = disabled
         ? type === 'primary'
             ? theme.colors.disabledOnPrimaryButton
             : theme.colors.disabledOnSecondaryVariant
         : type === 'primary'
             ? theme.colors.onPrimary
             : theme.colors.onSecondaryVariant;
-    const textColor = useGlassMaterial
-        ? disabled ? theme.colors.onGlassMuted : theme.colors.onGlass
-        : materialTextColor;
 
     const isString = typeof children === 'string';
-    const placeholderChildren = (
-        <View style={{
-            minWidth: c.minWidth,
-            minHeight: c.minHeight,
-            paddingHorizontal: c.paddingHorizontal,
-            paddingVertical: c.paddingVertical,
-            alignItems: 'center',
-            justifyContent: 'center',
-        }}>
-            {isString ? <Text type="button" color="transparent">{children}</Text> : null}
-        </View>
-    );
 
-    const button = (
+    return (
         <AnimatedPressable
             accessibilityRole="button"
             accessibilityState={{ disabled: !!disabled }}
             disabled={disabled}
             onPress={onPress}
-            onPressIn={pressMotion.onPressIn}
-            onTouchMove={pressMotion.onTouchMove}
-            onPressOut={pressMotion.onPressOut}
+            onPressIn={() => { pressed.value = 1; }}
+            onPressOut={() => { pressed.value = 0; }}
             style={[
                 {
                     minWidth: c.minWidth,
@@ -98,29 +81,20 @@ export const Button = memo(function Button({ type = 'default', onPress, disabled
                     paddingHorizontal: c.paddingHorizontal,
                     paddingVertical: c.paddingVertical,
                     borderRadius: c.radius,
-                    backgroundColor: useGlassMaterial ? 'transparent' : backgroundColor,
+                    backgroundColor,
                     alignItems: 'center',
                     justifyContent: 'center',
                     overflow: 'hidden',
                 },
-                useGlassMaterial ? undefined : style,
+                style,
                 pressScaleStyle,
             ]}
         >
-            {useGlassMaterial && type === 'primary' ? (
-                <View
-                    pointerEvents="none"
-                    style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: c.radius, backgroundColor: theme.colors.primary, opacity: 0.14 }}
-                />
-            ) : null}
             <PressIndication
-                pressed={pressMotion.progress}
+                pressed={pressed}
                 color={theme.colors.onBackground}
                 radius={c.radius}
-                // Non-glass buttons have no native optics, so the veil carries
-                // the whole press feedback and needs to be visible; the pinned
-                // dialog buttons brighten by roughly a fifth on press.
-                intensity={useGlassMaterial ? 0.1 : 0.18}
+                intensity={0.18}
             />
             <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }, contentStyle]}>
                 {isString ? (
@@ -133,27 +107,5 @@ export const Button = memo(function Button({ type = 'default', onPress, disabled
             </View>
         </AnimatedPressable>
     );
-
-    if (useGlassMaterial) {
-        return (
-            <GlassSurface
-                variant="control"
-                positioning="inFlow"
-                sampling="local"
-                interactive={false}
-                opticalProgress={pressMotion.progress}
-                opticalPointX={pressMotion.pointX}
-                opticalPointY={pressMotion.pointY}
-                opticalVelocityX={pressMotion.velocityX}
-                opticalVelocityY={pressMotion.velocityY}
-                style={style}
-                placeholderChildren={placeholderChildren}
-            >
-                {button}
-            </GlassSurface>
-        );
-    }
-
-    return button;
 });
 Button.displayName = 'HyperButton';

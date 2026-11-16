@@ -1,9 +1,7 @@
 import type { TextStyle } from 'react-native';
-import type { GlassTokens as GlassTokenConfig } from '@newhu/react-native-liquid-glass';
-export type { GlassMaterialTokens, GlassQuality, GlassTokens, GlassVariant } from '@newhu/react-native-liquid-glass';
 
 /**
- * Design System theme types.
+ * Hyper UI design system theme types.
  *
  * The theme carries much more than colors: typography, spacing, radius,
  * opacity, component tokens and motion presets all live here so business
@@ -12,9 +10,12 @@ export type { GlassMaterialTokens, GlassQuality, GlassTokens, GlassVariant } fro
  * Color roles follow miuix (HyperOS) semantics — see tokens.ts. Values are
  * ported 1:1 from miuix-vue `src/theme/tokens.scss` (which itself is a 1:1
  * port of miuix `Colors.kt` / `TextStyles.kt`).
+ *
+ * This package implements exactly one visual language: HyperOS. There is no
+ * theme-family registry here, no third-party palette and no material
+ * compositing type. Appearance (light / dark / system) is the only axis this
+ * theme owns.
  */
-
-export type ThemeName = 'hyperos' | 'coloros' | 'liquidGlass';
 
 /** Semantic color roles (miuix / HyperOS). */
 export interface ThemeColors {
@@ -59,6 +60,14 @@ export interface ThemeColors {
     background: string;
     onBackground: string;
     onBackgroundVariant: string;
+    /**
+     * Foreground roles used by Material surfaces.
+     *
+     * HyperOS itself never paints one, but consumers that render a HyperOS page
+     * next to a translucent or image backdrop need readable text roles that do
+     * not depend on that package's own token names. They resolve to the same
+     * values the light/dark palettes already use for high-emphasis text.
+     */
     onGlass: string;
     onGlassSecondary: string;
     onGlassMuted: string;
@@ -238,10 +247,15 @@ export interface DialogTokens {
     outsideMargin: number;
 }
 
-export type SurfaceMaterial = 'solid' | 'glass';
+export type SurfaceMaterial = 'solid';
 export type PresentationMode = 'inFlow' | 'floating';
 
-/** Layout and material decisions owned by the design system, not page code. */
+/**
+ * Layout and material decisions owned by the design system, not page code.
+ *
+ * HyperOS keeps navigation, search and overlays inside normal content flow on
+ * opaque themed surfaces.
+ */
 export interface ThemePresentation {
     page: {
         background: 'surface' | 'transparent';
@@ -256,7 +270,7 @@ export interface ThemePresentation {
         material: SurfaceMaterial;
     };
     bottomNavigation: {
-        style: 'navigationBar' | 'glassTabBar';
+        style: 'navigationBar';
         floating: boolean;
         selectedIconColor: 'primary' | 'onSurfaceContainer';
     };
@@ -271,7 +285,7 @@ export interface ThemePresentation {
         buttonMaterial: SurfaceMaterial;
         switchThumb: SurfaceMaterial;
         sliderThumb: SurfaceMaterial;
-        floatingActionForeground: 'onGlass' | 'onPrimary';
+        floatingActionForeground: 'onPrimary';
     };
     overlays: {
         menu: SurfaceMaterial;
@@ -295,11 +309,11 @@ type WallpaperColorRoles = Pick<ThemeColors,
     | 'border'
 >;
 
-/** Family-specific palette derivation when a user wallpaper is present. */
+/** Family-specific palette derivation when a user wallpapered backdrop is present. */
 export interface ThemeWallpaperTokens {
     base: { light: string; dark: string };
     scrim: { light: string; dark: string };
-    defaultBackdrop: 'none' | 'ambient';
+    defaultBackdrop: 'none';
     colors: { light: WallpaperColorRoles; dark: WallpaperColorRoles };
 }
 
@@ -330,8 +344,10 @@ export interface ThemeFonts {
     heavy: FontStyle;
 }
 
-export interface AppTheme {
-    name: ThemeName;
+/** The HyperOS theme instance handed to every component in this package. */
+export interface HyperTheme {
+    /** Always `'hyperos'`; kept so consumers can key on the family name. */
+    name: 'hyperos';
     dark: boolean;
     colors: ThemeColors;
     typography: ThemeTypography;
@@ -341,6 +357,12 @@ export interface AppTheme {
     components: ComponentTokens;
     presentation: ThemePresentation;
     wallpaper: ThemeWallpaperTokens;
-    glass: GlassTokenConfig;
     fonts: ThemeFonts;
 }
+
+/**
+ * @deprecated Use {@link HyperTheme}. Kept so existing imports of `AppTheme`
+ * from this package keep compiling while applications move to their own
+ * semantic theme contract.
+ */
+export type AppTheme = HyperTheme;

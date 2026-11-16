@@ -1,7 +1,5 @@
 import { Platform } from 'react-native';
-import { componentTokens, darkColors, lightColors, opacity, radius, spacing, typography } from './tokens';
-import { hyperosPresentation } from './presentation';
-import { hyperosWallpaperTokens } from './wallpaper';
+import { buildHyperTheme } from './buildTheme';
 import type { HyperTheme, ThemeFonts } from './types';
 
 /**
@@ -21,22 +19,8 @@ const fonts: ThemeFonts = {
     heavy: { fontFamily: Platform.select({ ios: 'System', default: 'sans-serif' })!, fontWeight: '800' },
 };
 
-const hyperosTheme = (dark: boolean): HyperTheme => ({
-    name: 'hyperos',
-    dark,
-    colors: dark ? darkColors : lightColors,
-    typography,
-    spacing,
-    radius,
-    opacity,
-    components: componentTokens,
-    presentation: hyperosPresentation,
-    wallpaper: hyperosWallpaperTokens,
-    fonts,
-});
-
 /** HyperOS light theme. */
-export const hyperosLightTheme: HyperTheme = hyperosTheme(false);
+export const hyperosLightTheme: HyperTheme = buildHyperTheme(false, fonts);
 
 /** HyperOS dark theme. */
-export const hyperosDarkTheme: HyperTheme = hyperosTheme(true);
+export const hyperosDarkTheme: HyperTheme = buildHyperTheme(true, fonts);

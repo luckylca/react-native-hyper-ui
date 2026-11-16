@@ -3,7 +3,15 @@ import test from 'node:test';
 import { hyperosPresentation } from '../src/theme/presentation';
 import { resolveThemeVariant } from '../src/theme/registryCore';
 import { applyBackdropPresentation, hyperosWallpaperTokens, resolveBackdropSource } from '../src/theme/wallpaper';
+import { buildHyperTheme } from '../src/theme/buildTheme';
 import { componentTokens, darkColors, lightColors, radius, spacing, typography } from '../src/theme/tokens';
+
+const TEST_FONTS = {
+    regular: { fontFamily: 'sans-serif', fontWeight: '400' as const },
+    medium: { fontFamily: 'sans-serif-medium', fontWeight: '500' as const },
+    bold: { fontFamily: 'sans-serif', fontWeight: '700' as const },
+    heavy: { fontFamily: 'sans-serif', fontWeight: '800' as const },
+};
 
 test('theme resolver selects a light/dark variant pair', () => {
     assert.equal(resolveThemeVariant({ light: 'L', dark: 'D' }, false), 'L');
@@ -29,14 +37,8 @@ test('presentation tokens describe in-flow HyperOS composition only', () => {
 });
 
 test('backdrop derivation changes only the selectable palette', () => {
-    const base = {
-        name: 'hyperos' as const,
-        dark: false,
-        colors: { ...lightColors },
-        presentation: hyperosPresentation,
-        components: componentTokens,
-        wallpaper: hyperosWallpaperTokens,
-    };
+    // Built from the real token table so the test cannot drift from it.
+    const base = buildHyperTheme(false, TEST_FONTS);
     const derived = applyBackdropPresentation(base, true);
     assert.equal(derived.name, base.name);
     assert.equal(derived.presentation, hyperosPresentation);

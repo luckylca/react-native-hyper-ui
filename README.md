@@ -1,52 +1,106 @@
 # react-native-hyper-ui
 
-受 HyperOS 与 Miuix 启发的 React Native 组件库，从 NewHu 的 `src/ui` 抽离。当前覆盖主题、动效、基础元素、表单、导航、弹层、通用按压反馈、NumberWheel 和 ProgressIndicator。
+A HyperOS / Miuix React Native UI library: theme, motion, primitives, controls,
+navigation and page composition.
 
-## 当前阶段
+This package is standalone and HyperOS-only. It does not import, re-export or
+depend on any other UI library, and it ships one visual language. There is no
+glass material, no ColorOS theme and no multi-family theme union here — a
+different visual language is a different package.
 
-这是独立 Git 仓库与 npm package，NewHu 使用 Git Submodule 固定版本并通过本地 file: 依赖消费。包名和版本是暂定值；发布到 npm 前请设置正式许可证、仓库地址、变更记录，并检查所依赖的商标和设计资源使用权。
+## What you get
 
-## 安装
+**Theme** — one `HyperTheme`: palette, typography, spacing, radius, opacity,
+component metrics, presentation semantics and wallpaper tokens.
+
+**Motion** — `MotionProvider`, the folme spring tables (`folmeSpring`,
+`folmeSpringByResponse`) and the presets the components animate with.
+
+**Primitives** — `Text`, `Icon`, `Divider`, `Pressable`, `PressableScale`,
+`PressIndication`.
+
+**Controls** — `Button`, `Card`, `Checkbox`, `Switch`, `Slider`,
+`SegmentedControl`, `SearchBar`, `TopAppBar`, `NavigationBar`, `Dialog`,
+`BottomSheet`, `Menu`, `Snackbar`, `Input`, `ListRow`, `NumberWheel`,
+`ProgressIndicator`, `SurfaceGroup`, `PreferenceGroup`.
+
+**Page composition** — `PageScaffold`, `PageScrollView`, `PageFlatList`,
+`PageFlashList`, `PageContent`, `SettingsPage`, `StaticSettingsPage`,
+`SettingsSection`, `FeedPage`.
+
+## Install
 
 ```sh
-npm install /path/to/react-native-liquid-glass /path/to/react-native-hyper-ui
+npm install react-native-hyper-ui
 ```
 
-安装包声明的 peer dependencies 后，Reanimated 4 项目还要按其官方要求配置 Worklets Babel 插件，并将交互组件放在 `GestureHandlerRootView` 下。
+Peer dependencies: `react`, `react-native`, `react-native-reanimated`,
+`react-native-worklets`, `react-native-gesture-handler`,
+`react-native-safe-area-context`, `@expo/vector-icons`, and optionally
+`@shopify/flash-list` (for the virtualised page templates) and
+`react-native-svg`.
 
-## 使用
+Reanimated 4 projects also need its Worklets Babel plugin, and interactive
+components must sit under `GestureHandlerRootView`.
+
+## Use
 
 ```tsx
-import { Button, Card, ThemeProvider } from 'react-native-hyper-ui';
+import { HyperUIProvider, Button, Card, Text } from 'react-native-hyper-ui';
 
 export function Example() {
-  return (
-    <ThemeProvider theme="hyperos" mode="system">
-      <Card><Button type="primary">开始阅读</Button></Card>
-    </ThemeProvider>
-  );
+    return (
+        <HyperUIProvider mode="system">
+            <Card onPress={() => {}}>
+                <Text type="headline1">开始阅读</Text>
+                <Button type="primary" onPress={() => {}}>继续</Button>
+            </Card>
+        </HyperUIProvider>
+    );
 }
 ```
 
-主题 Provider 有一个上下文实例。应用只需包一次；组件根据 Provider 读取颜色、圆角、间距和组件 tokens。支持 `hyperos`、`coloros` 和 `liquidGlass` 主题，以及浅色和深色模式。
+`HyperUIProvider` publishes the theme and mounts `MotionProvider`. `useHyperTheme()`
+reads the theme; `useTheme()` is a kept alias.
 
-## 开发
+### Theme values
+
+Light primary `#3482FF`, dark primary `#277AF7`. Body text is 16dp, controls are
+40dp tall, the switch is 49×28, and the collapsed top bar is 52dp — the miuix
+reference values, pinned by `tests/themeResolver.test.ts`.
+
+`buildHyperTheme(dark, fonts)` builds a theme from the same tables with a
+caller-supplied font stack, so palette and metrics can be asserted without
+importing React Native.
+
+### Page templates
+
+Pages pick a template instead of assembling a list and a top bar by hand:
+
+```tsx
+<SettingsPage
+    title="设置"
+    back={() => router.back()}
+    sections={[{ key: 'appearance', node: <AppearanceSection /> }]}
+/>
+```
+
+`PageScaffold` owns the top-bar/search clearance; `PageFlashList` and
+`PageFlatList` inherit the same content inset, so a page's first row lands in the
+same place whichever list implementation it uses.
+
+## Tests
 
 ```sh
-npm install --no-save --package-lock=false ../react-native-liquid-glass
 npm run typecheck
-npm test
+npm test          # theme resolver, miuix token values, input label state, independence
 npm run build
 ```
 
-打包前 `prepack` 会生成 CommonJS、ES module 和声明文件；Metro / React Native 消费 `src`，Web 工具消费编译输出。`npm pack --dry-run` 可检查最终包内容。
+The independence test scans the package source for imports of any other UI
+library and for glass material types or branches, and asserts the manifest
+declares no such dependency and no ColorOS export.
 
-本地开发应使用同级 Liquid Glass 源码仓库（或由 NewHu 根目录安装全部依赖），不依赖未发布的 npm 版本。主分支 main 使用 V1 公共接口；feature/renderer-v2-integration 仅保存历史 V2 集成研究。不要将具体 NewHu 页面业务写进组件库。
+## License
 
-## 目录
-
-- `src/theme`：配色、文字、尺寸和主题上下文
-- `src/motion`：Folme 弹簧、动效预设和减少动效上下文
-- `src/primitives`：文本、图标、表面和按压反馈
-- `src/components`：可组合 UI 组件
-- `example`：最小使用示例
+UNLICENSED. See `NOTICE.md` for the upstream references this library ports.

@@ -5,6 +5,7 @@ export { resolveThemeVariant } from './registryCore';
 export { applyBackdropPresentation, resolveBackdropSource, hyperosWallpaperTokens } from './wallpaper';
 export type { BackdropSource } from './wallpaper';
 export { hyperosLightTheme, hyperosDarkTheme } from './hyperos';
+export { buildHyperTheme } from './buildTheme';
 export { lightColors, darkColors, typography, spacing, radius, opacity, componentTokens } from './tokens';
 export { getWallpaperBase, getWallpaperBlurRadius, getWallpaperScrim, wallpaperConfig } from './wallpaper';
 export type { WallpaperBlurLevel } from './wallpaper';

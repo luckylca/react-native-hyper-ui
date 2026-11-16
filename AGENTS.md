@@ -8,4 +8,4 @@ This repository owns reusable React Native UI components, motion, theme tokens, 
 - Develop here on a component branch. The example is a minimal component use example, not a second NewHu app.
 - Use the consuming NewHu root npm install, or install peers with the sibling local Glass checkout. Build and typecheck after changes; npm test checks theme semantics. NewHu integration checks remain in NewHu.
 - Keep lib/, node_modules/ and temporary output out of Git. Preserve light/dark modes, reduced motion, correct touch/accessibility semantics, and the existing public exports.
-- Commit and push UI changes to this repository's configured origin before NewHu advances its submodule pin. Do not modify the application's business layer for general UI improvements.
+- Commit UI changes here before NewHu advances its submodule pin. No separate local origin is needed; publish referenced commits if a hosted remote is configured. Do not modify the application's business layer for general UI improvements.

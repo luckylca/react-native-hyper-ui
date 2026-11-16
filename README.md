@@ -4,12 +4,12 @@
 
 ## 当前阶段
 
-这是可在仓库内编译并由 NewHu 本地依赖使用的独立 npm package 工程。包名和版本是暂定值；发布到 npm 前请设置正式许可证、仓库地址、变更记录，并检查所依赖的商标和设计资源使用权。
+这是独立 Git 仓库与 npm package，NewHu 使用 Git Submodule 固定版本并通过本地 file: 依赖消费。包名和版本是暂定值；发布到 npm 前请设置正式许可证、仓库地址、变更记录，并检查所依赖的商标和设计资源使用权。
 
 ## 安装
 
 ```sh
-npm install react-native-hyper-ui
+npm install /path/to/react-native-liquid-glass /path/to/react-native-hyper-ui
 ```
 
 安装包声明的 peer dependencies 后，Reanimated 4 项目还要按其官方要求配置 Worklets Babel 插件，并将交互组件放在 `GestureHandlerRootView` 下。
@@ -33,12 +33,15 @@ export function Example() {
 ## 开发
 
 ```sh
-npm install
+npm install --no-save --package-lock=false ../react-native-liquid-glass
 npm run typecheck
+npm test
 npm run build
 ```
 
 打包前 `prepack` 会生成 CommonJS、ES module 和声明文件；Metro / React Native 消费 `src`，Web 工具消费编译输出。`npm pack --dry-run` 可检查最终包内容。
+
+本地开发应使用同级 Liquid Glass 源码仓库（或由 NewHu 根目录安装全部依赖），不依赖未发布的 npm 版本。主分支 main 使用 V1 公共接口；feature/renderer-v2-integration 仅保存历史 V2 集成研究。不要将具体 NewHu 页面业务写进组件库。
 
 ## 目录
 

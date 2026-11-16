@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Hyper UI Demo",
+    "slug": "hyper-ui-demo",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.newhu.hyperuidemo"
+    },
+    "ios": {
+      "bundleIdentifier": "com.newhu.hyperuidemo"
+    }
+  }
+}

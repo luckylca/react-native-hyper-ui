@@ -43,6 +43,23 @@ Peer dependencies: `react`, `react-native`, `react-native-reanimated`,
 Reanimated 4 projects also need its Worklets Babel plugin, and interactive
 components must sit under `GestureHandlerRootView`.
 
+`react-native-reanimated` is pinned to the 4.1 line. Reanimated 4.2 requires
+Worklets 0.7+ and 4.3 requires 0.8.x, neither of which pairs with the Worklets
+line this package declares, so a wider range makes a clean `npm install` fail
+with ERESOLVE.
+
+## Demo
+
+`example/` is a launchable Expo app that consumes this package from a packed
+tarball, exactly as an outside project would:
+
+```sh
+cd example && npm install && npx expo run:android
+```
+
+See `example/README.md` for regenerating the tarball and for two Metro traps
+that are easy to hit.
+
 ## Use
 
 ```tsx

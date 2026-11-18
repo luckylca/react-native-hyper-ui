@@ -39,6 +39,12 @@ export const PageScaffold = React.memo(function PageScaffold({
 }: PageScaffoldProps) {
     const theme = useTheme();
     const insets = useSafeAreaInsets();
+    // HyperOS composes pages in flow, so the accessory occupies real layout
+    // height and the content needs no synthetic inset. That argument is about the
+    // *content*, not about the status bar: a top bar or search accessory placed at
+    // only accessoryTopSpacing lands under the system status bar, which on this
+    // device overlays the app (edge-to-edge) and put the search pill 26dp too high,
+    // overlapping the clock and battery. insets.top was read here and never used.
     const accessoryTopSpacing = searchAccessoryTopSpacing ?? theme.spacing.sm;
     const accessoryBottomSpacing = searchAccessoryBottomSpacing ?? theme.spacing.sm;
     // HyperOS composes pages in flow: the bar and the search accessory occupy
@@ -53,7 +59,7 @@ export const PageScaffold = React.memo(function PageScaffold({
             {searchAccessory ? (
                 <View
                     pointerEvents="auto"
-                    style={{ paddingTop: accessoryTopSpacing, paddingBottom: accessoryBottomSpacing }}
+                    style={{ paddingTop: insets.top + accessoryTopSpacing, paddingBottom: accessoryBottomSpacing }}
                 >
                     {searchAccessory}
                 </View>

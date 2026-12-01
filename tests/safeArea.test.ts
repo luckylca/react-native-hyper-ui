@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 /**
@@ -22,7 +23,7 @@ import test from 'node:test';
  * failing to use them.
  */
 
-const SRC = new URL('../src', import.meta.url).pathname;
+const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
 function walk(dir: string): string[] {
     const out: string[] = [];

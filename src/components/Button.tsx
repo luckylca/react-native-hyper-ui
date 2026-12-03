@@ -3,7 +3,7 @@ import { useTheme } from '../theme';
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { AccessibilityState, StyleProp, ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { folmeSpring } from '../motion';
 
@@ -33,12 +33,14 @@ export interface AppButtonProps {
     type?: ButtonType;
     onPress?: () => void;
     disabled?: boolean;
+    accessibilityLabel?: string;
+    accessibilityState?: AccessibilityState;
     style?: StyleProp<ViewStyle>;
     contentStyle?: StyleProp<ViewStyle>;
     children?: ReactNode;
 }
 
-export const Button = memo(function Button({ type = 'default', onPress, disabled, style, contentStyle, children }: AppButtonProps) {
+export const Button = memo(function Button({ type = 'default', onPress, disabled, style, contentStyle, children, accessibilityLabel, accessibilityState }: AppButtonProps) {
     const theme = useTheme();
     const c = theme.components.button;
     const pressed = useSharedValue(0);
@@ -69,7 +71,8 @@ export const Button = memo(function Button({ type = 'default', onPress, disabled
     return (
         <AnimatedPressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: !!disabled }}
+            accessibilityLabel={accessibilityLabel}
+            accessibilityState={{ ...accessibilityState, disabled: !!disabled }}
             disabled={disabled}
             onPress={onPress}
             onPressIn={() => { pressed.value = 1; }}

@@ -2,9 +2,9 @@
 
 ## Current package status
 
-`react-native-hyper-ui` returns 404 from the official registry on 2026-12-04. It is the intended publication name.
+The npm package name is `react-native-hyper-ui`; the GitHub repository is `luckylca/react-native-hyper-ui`.
 
-The source version is `0.2.0`, the license is `MIT`, and `publishConfig` targets the official `https://registry.npmjs.org/` registry with public access. The package is no longer marked private. Registry publication has not been performed as part of this preparation.
+The source version is `0.2.0`, the license is `MIT`, and `publishConfig` targets the official `https://registry.npmjs.org/` registry with public access. Check the registry for existing versions before each release.
 
 ## 1. Validate and create the archive
 
@@ -52,7 +52,7 @@ Replace the archive and package names if the npm name changes. A registry name a
 
 ## 中文操作说明
 
-`react-native-hyper-ui` 在 2026-12-04 的官方 registry 查询中返回 404，可作为当前拟发布名称。
+npm 包名为 `react-native-hyper-ui`，GitHub 仓库为 `luckylca/react-native-hyper-ui`。每次发布前先查询 registry 中的现有版本。
 
 当前版本为 `0.2.0`，采用 MIT。已移除阻止发布的 `private` 配置，并指定官方 npm registry 和 public 访问方式。
 

@@ -59,7 +59,15 @@ HyperOS / Miuix 风格的 React Native UI 组件库。提供主题 tokens、基�
 
 Peer 范围允许 React Native 0.81–0.85。真机示例使用固定的 Expo 54 / React Native 0.81.5 基线，并非每种宿主版本的原生验收矩阵。请同时遵循 Expo SDK 和动画库的版本组合要求。
 
-## 安装当前源码
+## 安装
+
+```sh
+npm install react-native-hyper-ui
+```
+
+根据项目环境安装并配置下文列出的原生依赖。
+
+### 从源码构建
 
 从本仓库构建安装包，再安装到自己的项目：
 

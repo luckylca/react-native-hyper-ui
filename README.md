@@ -58,7 +58,15 @@ See [package.json](package.json) for full peer ranges. FlashList and SVG are req
 
 Peer ranges allow React Native 0.81–0.85. The device demo uses the pinned Expo 54 / React Native 0.81.5 baseline; the range is not a native test matrix for every host. Choose versions supported by your Expo SDK and by the animation packages together. See [dependency validation](docs/publishing.md#dependency-validation--依赖验证) for the checked combinations.
 
-## Install from source
+## Install
+
+```sh
+npm install react-native-hyper-ui
+```
+
+Install and configure the native peers listed below for your application.
+
+### Build from source
 
 Build the package archive, then install it in your project:
 

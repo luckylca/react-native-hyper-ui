@@ -1,31 +1,26 @@
 # React Native Hyper UI
 
-A standalone HyperOS / Miuix-inspired React Native UI library with theme tokens, responsive controls, spring motion, overlays and page templates.
+A HyperOS / Miuix-inspired React Native UI library with theme tokens, responsive controls, spring motion, overlays and page templates.
 
 **Package:** `react-native-hyper-ui` · **Version:** 0.2.0
 
 **English** | [简体中文](README.zh-CN.md)
 
-![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
 
 [Repository](https://github.com/luckylca/react-native-hyper-ui) · [Issues](https://github.com/luckylca/react-native-hyper-ui/issues) · [Expo example](example/README.md)
 
 ## Showcase
 
-Real Android device screenshots from the standalone Expo example.
+Real Android device screenshots from the Expo example.
 
 | Controls | Settings | Dialog |
 | :---: | :---: | :---: |
-| <img src="docs/images/controls.webp" width="260" alt="Hyper UI controls"> | <img src="docs/images/settings.webp" width="260" alt="Hyper UI settings"> | <img src="docs/images/dialog.webp" width="260" alt="Hyper UI dialog"> |
+| <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/controls.webp" width="260" alt="Hyper UI controls"> | <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/settings.webp" width="260" alt="Hyper UI settings"> | <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/dialog.webp" width="260" alt="Hyper UI dialog"> |
 
-## Performance optimized
+## Performance
 
-Built for responsive controls, smooth scrolling and continuous animation, with low-overhead component updates.
-
-- **Less redundant rendering.** Memoized primitives and controls skip unrelated parent updates when props are stable.
-- **Stable gestures and motion.** Slider gestures and worklet callbacks are cached; continuous interaction uses Reanimated shared values.
-- **Lightweight component trees.** Non-interactive list rows render static content, and repeated slider markers are reused as memoized leaves.
-- **Shared page runtime.** Page templates own list and layout policies. Optimizations stay inside the library, so application screens simply compose components.
+Uses memoized components, cached gestures and Reanimated shared values to reduce redundant rendering and keep interactions responsive.
 
 ## Features
 
@@ -34,9 +29,7 @@ Built for responsive controls, smooth scrolling and continuous animation, with l
 - Reanimated-driven switches, sliders, cards, dialogs and sheets, with Folme-style spring and easing presets.
 - System, light and dark modes, plus an explicit reduced-motion preference.
 - Settings, static-content and feed templates with consistent safe-area and top-bar spacing.
-- No application routing, networking, authentication, persistence or dependency on another UI library.
 
-This is an independent HyperOS-inspired implementation, rather than an official SDK or a binding to system widgets.
 
 ## Version requirements
 
@@ -45,15 +38,25 @@ The development baseline is Expo SDK 54 and the React Native New Architecture. O
 | Dependency | Supported range / example version |
 | --- | --- |
 | React | `>=19 <20` / `19.1.0` |
-| React Native | `>=0.81 <0.82` / `0.81.5` |
-| Reanimated | `~4.1.1` |
-| Worklets | `^0.5.1` / `0.5.1` |
+| React Native | `>=0.81 <0.86` / `0.81.5` |
+| Reanimated | `>=4.1.1 <4.4` / `4.1.1` |
+| Worklets | `>=0.5.1 <0.9` / `0.5.1` |
 | Gesture Handler | `^2.28.0` |
 | Safe Area Context | `^5.6.0` |
 | Expo Vector Icons | `^15.0.3` |
 | FlashList / SVG | `^2.3.2` / `^15.12.1` |
 
-See [package.json](package.json) for full peer ranges. FlashList and SVG are marked as optional peers; the complete setup below includes them to cover the root entry point and all controls. Keep Reanimated 4.1 and Worklets 0.5 together. Android is the primary validation platform; check platform-specific keyboard, gesture and layout behavior when targeting iOS or Web.
+See [package.json](package.json) for full peer ranges. FlashList and SVG are required peers used by the public component entry points. Choose matching animation peers using the combinations below. Android is the primary validation platform; check platform-specific keyboard, gesture and layout behavior when targeting iOS or Web.
+
+### Animation dependency combinations
+
+| Reanimated | Worklets |
+| --- | --- |
+| 4.1.x | 0.5.x or 0.6.x |
+| 4.2.x | 0.7.x or 0.8.x |
+| 4.3.x | 0.8.x |
+
+Peer ranges allow React Native 0.81–0.85. The device demo uses the pinned Expo 54 / React Native 0.81.5 baseline; the range is not a native test matrix for every host. Choose versions supported by your Expo SDK and by the animation packages together. See [dependency validation](docs/publishing.md#dependency-validation--依赖验证) for the checked combinations.
 
 ## Install from source
 
@@ -230,7 +233,7 @@ npx expo run:android
 # With macOS / Xcode: npx expo run:ios
 ```
 
-The standalone example consumes the archive through public imports. After changing the library, repack it and run `npm install ./vendor/react-native-hyper-ui-0.2.0.tgz` inside `example`. See the [example guide](example/README.md).
+The example consumes the archive through public imports. After changing the library, repack it and run `npm install ./vendor/react-native-hyper-ui-0.2.0.tgz` inside `example`. See the [example guide](example/README.md).
 
 ```sh
 npm run typecheck
@@ -239,10 +242,12 @@ npm run build
 npm pack
 ```
 
-`src/` is authoritative; `lib/` is generated. Tests cover themes, input presentation, safe-area behavior and dependency independence. Keep generated dependencies, archives and temporary output out of Git.
+`src/` is authoritative; `lib/` is generated. Tests cover themes, input presentation, safe-area behavior and package boundaries. Keep generated dependencies, archives and temporary output out of Git.
 
-Optimization work and measurements are documented in the performance reports: [English](PERFORMANCE_REPORT.md) / [中文](PERFORMANCE_REPORT.zh-CN.md).
+## Publishing
+
+See the [npm publishing guide](docs/publishing.md) for package checks, archive creation, dry runs and registry publication.
 
 ## License
 
-Licensed under the **GNU General Public License v3.0 only (GPL-3.0-only)**. See [LICENSE](LICENSE). Design references and attribution are recorded in [NOTICE.md](NOTICE.md). Third-party names, trademarks and materials retain their respective rights.
+Licensed under the **MIT License**. See [LICENSE](LICENSE). Design references and attribution are recorded in [NOTICE.md](NOTICE.md). Third-party names, trademarks and materials retain their respective rights.

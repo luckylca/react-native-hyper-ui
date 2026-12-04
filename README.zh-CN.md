@@ -1,6 +1,6 @@
 # React Native Hyper UI
 
-面向 React Native 的独立 HyperOS / Miuix 风格 UI 组件库。提供主题 tokens、基础元素、表单控件、弹簧动效、弹层和页面模板，使用一致的浅色 / 深色视觉与交互规则。
+HyperOS / Miuix 风格的 React Native UI 组件库。提供主题 tokens、基础元素、表单控件、弹簧动效、弹层和页面模板，使用一致的浅色 / 深色视觉与交互规则。
 
 包名：**`react-native-hyper-ui`** · 当前源码版本：**0.2.0**
 
@@ -9,25 +9,19 @@
 
 [English](README.md) | **简体中文**
 
-![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
 
 ## 展示
 
-以下图片来自独立 Expo 示例的 Android 真机界面。
+以下图片来自 Expo 示例的 Android 真机界面。
 
 | 控件 | 设置 | 对话框 |
 | :---: | :---: | :---: |
-| <img src="docs/images/controls.webp" width="260" alt="Hyper UI 控件"> | <img src="docs/images/settings.webp" width="260" alt="Hyper UI 设置"> | <img src="docs/images/dialog.webp" width="260" alt="Hyper UI 对话框"> |
+| <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/controls.webp" width="260" alt="Hyper UI 控件"> | <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/settings.webp" width="260" alt="Hyper UI 设置"> | <img src="https://raw.githubusercontent.com/luckylca/react-native-hyper-ui/main/docs/images/dialog.webp" width="260" alt="Hyper UI 对话框"> |
 
 ## 性能优化
 
-围绕低开销组件更新、流畅滚动和连续动画优化，让复杂页面保持灵敏的交互反馈。
-
-- **减少重复渲染**：基础元素与控件使用 memo 边界，稳定 props 下跳过无关父组件更新引发的重复协调。
-- **稳定手势与动效**：缓存 Slider 手势和 worklet 回调，使用 Reanimated shared values 驱动连续交互。
-- **轻量组件结构**：无操作的列表行直接使用静态内容路径；滑块刻度等重复元素按叶节点复用。
-- **统一页面运行时**：页面模板负责列表与布局策略，优化位于组件库内，业务页面直接组合使用。
-
+通过组件 memo、手势缓存和 Reanimated shared values 减少重复渲染，优化连续交互。
 
 ## 设计范围
 
@@ -36,9 +30,7 @@
 - Reanimated 驱动开关、滑块、卡片、弹窗与面板动效，提供 Folme 风格弹簧和缓动预设。
 - 支持跟随系统 / 浅色 / 深色主题，以及减少动态效果的偏好。
 - 设置页、静态页面与信息流模板统一处理安全区、顶栏留位和滚动上下文。
-- 库自身不含应用路由、网络请求、登录状态或持久化业务数据，也不依赖另一套 UI 组件库。
 
-这是 HyperOS-inspired 的独立实现，不是系统原生控件绑定，也不是相关品牌的官方 SDK。
 
 ## 兼容版本
 
@@ -47,15 +39,25 @@
 | 依赖 | 范围 / 示例版本 |
 | --- | --- |
 | React | `>=19 <20` / `19.1.0` |
-| React Native | `>=0.81 <0.82` / `0.81.5` |
-| Reanimated | `~4.1.1` |
-| Worklets | `^0.5.1` / `0.5.1` |
+| React Native | `>=0.81 <0.86` / `0.81.5` |
+| Reanimated | `>=4.1.1 <4.4` / `4.1.1` |
+| Worklets | `>=0.5.1 <0.9` / `0.5.1` |
 | Gesture Handler | `^2.28.0` |
 | Safe Area Context | `^5.6.0` |
 | Expo Vector Icons | `^15.0.3` |
 | FlashList / SVG | `^2.3.2` / `^15.12.1` |
 
-完整范围见 [package.json](package.json)。FlashList 和 SVG 在 manifest 中标记为可选 peer；下方完整安装包含它们，以覆盖根入口与全部控件。Reanimated 4.2+ 需要另一条 Worklets 版本线，不要单独升级它。Android 是主要验收平台；iOS 和 Web 的具体布局、手势及键盘行为应在目标项目验证。
+完整范围见 [package.json](package.json)。FlashList 和 SVG 是公开组件入口使用的必需 peer 依赖。Android 是主要验收平台；iOS 和 Web 的具体布局、手势及键盘行为应在目标项目验证。
+
+### 动画依赖组合
+
+| Reanimated | Worklets |
+| --- | --- |
+| 4.1.x | 0.5.x 或 0.6.x |
+| 4.2.x | 0.7.x 或 0.8.x |
+| 4.3.x | 0.8.x |
+
+Peer 范围允许 React Native 0.81–0.85。真机示例使用固定的 Expo 54 / React Native 0.81.5 基线，并非每种宿主版本的原生验收矩阵。请同时遵循 Expo SDK 和动画库的版本组合要求。
 
 ## 安装当前源码
 
@@ -242,10 +244,12 @@ npm run build
 npm pack
 ```
 
-`src/` 是源码，`lib/` 是生成的构建输出；`tests/` 验证主题、输入状态、安全区和独立依赖边界。不要提交 `node_modules/`、tarball 或临时构建产物。
+`src/` 是源码，`lib/` 是生成的构建输出；`tests/` 验证主题、输入状态、安全区和包边界。不要提交 `node_modules/`、tarball 或临时构建产物。
 
-优化过程与测量记录见性能报告：[英文](PERFORMANCE_REPORT.md) / [中文](PERFORMANCE_REPORT.zh-CN.md)。
+## 发布到 npm
+
+打包检查、生成安装包、发布预演和正式发布步骤见 [npm 发布说明](docs/publishing.md)。
 
 ## 许可与来源
 
-本项目采用 **GNU General Public License v3.0（GPL-3.0-only）**，完整条款见 [LICENSE](LICENSE)。设计参考与第三方声明见 [NOTICE.md](NOTICE.md)。第三方名称、商标与材料保留各自权利。
+本项目采用 **MIT License**，完整条款见 [LICENSE](LICENSE)。设计参考与第三方声明见 [NOTICE.md](NOTICE.md)。第三方名称、商标与材料保留各自权利。

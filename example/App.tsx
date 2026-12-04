@@ -194,7 +194,7 @@ function Demo() {
             <Dialog
                 visible={dialog}
                 title="react-native-hyper-ui"
-                summary="HyperOS / Miuix 风格的 React Native 组件库。独立发布，不依赖任何其他 UI 库。"
+                summary="HyperOS / Miuix 风格的 React Native 组件库，提供控件、主题和弹簧动效。"
                 closeOnClickModal
                 onClose={() => setDialog(false)}
             >

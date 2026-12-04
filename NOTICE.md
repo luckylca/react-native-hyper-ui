@@ -2,8 +2,8 @@
 
 ## Project license
 
-This project is distributed under the GNU General Public License version 3.0 only
-(SPDX: GPL-3.0-only). See LICENSE for the full terms.
+This project is distributed under the MIT License
+(SPDX: MIT). See LICENSE for the full terms.
 
 ## Design references
 

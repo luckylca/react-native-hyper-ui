@@ -1,18 +1,17 @@
-# Attribution and release review
+# Attribution and license notices
 
-This package ports the HyperOS / Miuix component system — palette, typography
-scale, control metrics, spring tables and page composition — from public reference designs. Source comments identify the related component
-references. Review those upstream attributions and licenses
-before publishing, and include every required notice.
+## Project license
 
-Two points matter for a public release:
+This project is distributed under the GNU General Public License version 3.0 only
+(SPDX: GPL-3.0-only). See LICENSE for the full terms.
 
-1. **License.** The manifest says `UNLICENSED`, pending a release license decision. Do not relabel this package under MIT, Apache-2.0 or any
-   other license without the copyright holder's decision; the ported miuix
-   reference material and any contributed assets must be cleared first.
-2. **Trademarks and design assets.** "HyperOS" and "Miuix" are other parties'
-   names. A published package should describe itself as *HyperOS-inspired* and
-   must not ship their trademarks or proprietary design resources.
+## Design references
 
-Nothing in this package is copied from another React Native UI library; the
-implementations are independent ports of the public reference designs.
+The component palette, typography, geometry, control metrics and motion are
+inspired by public HyperOS / Miuix reference designs. Source comments identify
+the corresponding references. Preserve applicable upstream attribution and
+third-party notices when redistributing those materials.
+
+HyperOS and Miuix are third-party names. This package is an independent,
+HyperOS-inspired implementation and is not an official SDK or endorsement.
+Third-party names, trademarks and materials retain their respective rights.

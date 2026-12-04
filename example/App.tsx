@@ -25,7 +25,7 @@ import {
     TopAppBar,
     useTheme,
 } from 'react-native-hyper-ui';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 /**
@@ -38,9 +38,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 export default function App() {
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
-            <HyperUIProvider mode="system">
-                <Demo />
-            </HyperUIProvider>
+            <SafeAreaProvider>
+                <HyperUIProvider mode="system">
+                    <Demo />
+                </HyperUIProvider>
+            </SafeAreaProvider>
         </GestureHandlerRootView>
     );
 }
@@ -120,6 +122,8 @@ function Demo() {
                                 trailing={
                                     <Slider
                                         value={volume}
+                                        minimumValue={0}
+                                        maximumValue={1}
                                         onValueChange={setVolume}
                                         style={{ width: 140 }}
                                         accessibilityLabel="音量"

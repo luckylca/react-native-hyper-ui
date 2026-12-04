@@ -9,7 +9,7 @@ HyperOS / Miuix 风格的 React Native UI 组件库。提供主题 tokens、基�
 
 [English](README.md) | **简体中文**
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
+[![npm 版本](https://img.shields.io/npm/v/react-native-hyper-ui)](https://www.npmjs.com/package/react-native-hyper-ui) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
 
 ## 展示
 

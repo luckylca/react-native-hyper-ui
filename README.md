@@ -6,7 +6,7 @@ A HyperOS / Miuix-inspired React Native UI library with theme tokens, responsive
 
 **English** | [简体中文](README.zh-CN.md)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
+[![npm version](https://img.shields.io/npm/v/react-native-hyper-ui)](https://www.npmjs.com/package/react-native-hyper-ui) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Performance optimized](https://img.shields.io/badge/performance-optimized-22c55e)
 
 [Repository](https://github.com/luckylca/react-native-hyper-ui) · [Issues](https://github.com/luckylca/react-native-hyper-ui/issues) · [Expo example](example/README.md)
 

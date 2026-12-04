@@ -1,11 +1,11 @@
 # Hyper UI repository guide
 
-This repository owns reusable React Native UI components, motion, theme tokens, accessibility and page composition, not NewHu business state or native glass shaders.
+This repository owns one standalone HyperOS-inspired React Native UI library: components, theme tokens, motion, accessibility and page composition.
 
-- Theme families HyperOS, ColorOS and Liquid Glass share one component API; use theme presentation/material tokens instead of duplicating app pages.
-- Liquid Glass is a peer dependency. Use its generic public API; renderer/scene fixes belong in the separate Glass repository. Do not introduce app imports or private NewHu navigation/business assumptions.
-- main is the current V1-compatible UI. feature/renderer-v2-integration preserves historical research and is not the application default.
-- Develop here on a component branch. The example is a minimal component use example, not a second NewHu app.
-- Use the consuming NewHu root npm install, or install peers with the sibling local Glass checkout. Build and typecheck after changes; npm test checks theme semantics. NewHu integration checks remain in NewHu.
-- Keep lib/, node_modules/ and temporary output out of Git. Preserve light/dark modes, reduced motion, correct touch/accessibility semantics, and the existing public exports.
-- Commit UI changes here before NewHu advances its submodule pin. No separate local origin is needed; publish referenced commits if a hosted remote is configured. Do not modify the application's business layer for general UI improvements.
+- Do not import, re-export or depend on another UI library. Keep business routes, networking and persistence in the consumer.
+- Preserve the single visual language, light/dark modes, reduced-motion behavior, touch semantics and public exports. Do not restore historical theme families.
+- Use a component branch for changes. The independent Expo example consumes a packed archive through public package entry points.
+- Run npm ci, npm run typecheck, npm test, npm run build and npm pack in this repository. Build the package before installing its archive in example/; typecheck the example separately.
+- Keep lib/, node_modules/, example/vendor/ archives and temporary output out of Git.
+- Commit and merge library work here before consumers advance their pins. Publish referenced commits to the hosted origin before pushing a consumer pin.
+- main is the current implementation. feature/renderer-v2-integration preserves paused historical research and is not the default.

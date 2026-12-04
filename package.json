@@ -105,5 +105,13 @@
   "private": true,
   "overrides": {
     "expo": "~54.0.37"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luckylca/react-native-hyper-ui.git"
+  },
+  "homepage": "https://github.com/luckylca/react-native-hyper-ui#readme",
+  "bugs": {
+    "url": "https://github.com/luckylca/react-native-hyper-ui/issues"
   }
 }

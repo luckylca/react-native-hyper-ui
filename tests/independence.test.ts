@@ -52,7 +52,7 @@ test('package metadata declares no Liquid Glass dependency and no ColorOS export
         ...manifest.peerDependencies,
         ...manifest.devDependencies,
     };
-    assert.equal('@newhu/react-native-liquid-glass' in all, false);
+    assert.equal('react-native-liquid-glass' in all, false);
     for (const key of Object.keys(manifest.exports ?? {})) {
         assert.equal(/coloros|liquidglass/i.test(key), false, `export ${key}`);
     }

@@ -25,7 +25,7 @@ npx expo run:android
 ```sh
 npm pack --pack-destination example/vendor
 cd example
-npm install ./vendor/react-native-hyper-ui-0.2.0.tgz
+npm install ./vendor/react-native-hyper-ui-0.2.1.tgz
 npm run typecheck
 ```
 

@@ -2,7 +2,7 @@
 
 HyperOS / Miuix 风格的 React Native UI 组件库。提供主题 tokens、基础元素、表单控件、弹簧动效、弹层和页面模板，使用一致的浅色 / 深色视觉与交互规则。
 
-包名：**`react-native-hyper-ui`** · 当前源码版本：**0.2.0**
+包名：**`react-native-hyper-ui`** · 当前源码版本：**0.2.1**
 
 [源代码](https://github.com/luckylca/react-native-hyper-ui) · [问题反馈](https://github.com/luckylca/react-native-hyper-ui/issues) · [Expo 示例](example/README.md) · [来源与许可说明](NOTICE.md)
 
@@ -80,10 +80,10 @@ npm test
 npm pack
 ```
 
-`npm pack` 自动构建 CommonJS、ESM 与 TypeScript 声明，输出 `react-native-hyper-ui-0.2.0.tgz`。在已有的 Expo SDK 54 消费项目中执行：
+`npm pack` 自动构建 CommonJS、ESM 与 TypeScript 声明，输出 `react-native-hyper-ui-0.2.1.tgz`。在已有的 Expo SDK 54 消费项目中执行：
 
 ```sh
-npm install /absolute/path/react-native-hyper-ui-0.2.0.tgz
+npm install /absolute/path/react-native-hyper-ui-0.2.1.tgz
 npx expo install react-native-gesture-handler react-native-safe-area-context react-native-svg @expo/vector-icons expo-font
 npm install react-native-reanimated@~4.1.1 react-native-worklets@0.5.1 @shopify/flash-list@2.3.2
 ```
@@ -241,7 +241,7 @@ npx expo run:android
 # 有 macOS / Xcode 环境时可使用 npx expo run:ios
 ```
 
-示例从 tarball 安装本库，使用公开包入口。修改组件后重新打包，再在示例目录执行 `npm install ./vendor/react-native-hyper-ui-0.2.0.tgz`；详细步骤见 [示例说明](example/README.md)。
+示例从 tarball 安装本库，使用公开包入口。修改组件后重新打包，再在示例目录执行 `npm install ./vendor/react-native-hyper-ui-0.2.1.tgz`；详细步骤见 [示例说明](example/README.md)。
 
 组件仓库检查：
 

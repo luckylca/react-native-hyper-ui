@@ -2,7 +2,7 @@
 
 A HyperOS / Miuix-inspired React Native UI library with theme tokens, responsive controls, spring motion, overlays and page templates.
 
-**Package:** `react-native-hyper-ui` · **Version:** 0.2.0
+**Package:** `react-native-hyper-ui` · **Version:** 0.2.1
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -79,10 +79,10 @@ npm test
 npm pack
 ```
 
-`npm pack` builds CommonJS, ESM and TypeScript declarations and creates `react-native-hyper-ui-0.2.0.tgz`. In an existing Expo SDK 54 project:
+`npm pack` builds CommonJS, ESM and TypeScript declarations and creates `react-native-hyper-ui-0.2.1.tgz`. In an existing Expo SDK 54 project:
 
 ```sh
-npm install /absolute/path/react-native-hyper-ui-0.2.0.tgz
+npm install /absolute/path/react-native-hyper-ui-0.2.1.tgz
 npx expo install react-native-gesture-handler react-native-safe-area-context react-native-svg @expo/vector-icons expo-font
 npm install react-native-reanimated@~4.1.1 react-native-worklets@0.5.1 @shopify/flash-list@2.3.2
 ```
@@ -241,7 +241,7 @@ npx expo run:android
 # With macOS / Xcode: npx expo run:ios
 ```
 
-The example consumes the archive through public imports. After changing the library, repack it and run `npm install ./vendor/react-native-hyper-ui-0.2.0.tgz` inside `example`. See the [example guide](example/README.md).
+The example consumes the archive through public imports. After changing the library, repack it and run `npm install ./vendor/react-native-hyper-ui-0.2.1.tgz` inside `example`. See the [example guide](example/README.md).
 
 ```sh
 npm run typecheck

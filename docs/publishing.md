@@ -4,7 +4,11 @@
 
 The npm package name is `react-native-hyper-ui`; the GitHub repository is `luckylca/react-native-hyper-ui`.
 
-The source version is `0.2.0`, the license is `MIT`, and `publishConfig` targets the official `https://registry.npmjs.org/` registry with public access. Check the registry for existing versions before each release.
+The source version is `0.2.1`, the license is `MIT`, and `publishConfig` targets the official `https://registry.npmjs.org/` registry with public access. Check the registry for existing versions before each release.
+
+Version 0.2.1 adds GitHub OIDC publishing, staged approval and updated release documentation. Component source matches 0.2.0.
+
+0.2.1 补充 GitHub OIDC 发布、暂存批准流程和发布文档，组件源码与 0.2.0 相同。
 
 ## GitHub Actions trusted publishing / GitHub 可信发布
 
@@ -40,7 +44,7 @@ npm run check:release
 npm pack
 ```
 
-`check:release` runs TypeScript, unit tests and an archive preview. `prepack` builds CommonJS, ESM and declarations; `npm pack` then produces `react-native-hyper-ui-0.2.0.tgz` using the final package name and version.
+`check:release` runs TypeScript, unit tests and an archive preview. `prepack` builds CommonJS, ESM and declarations; `npm pack` then produces `react-native-hyper-ui-0.2.1.tgz` using the final package name and version.
 
 Inspect the archive before publishing: it should contain source, generated entry points, declarations, LICENSE and documentation. It must exclude node_modules, native build output, APKs and local captures. For this package, the `files` allowlist defines the published contents.
 
@@ -68,8 +72,8 @@ Use your own npm account and complete its browser / two-factor prompts. Do not p
 After confirming the final npm name, choose a version that has not been published under that name, rebuild the archive and publish it:
 
 ```sh
-npm publish ./react-native-hyper-ui-0.2.0.tgz --access public --registry=https://registry.npmjs.org/
-npm view react-native-hyper-ui@0.2.0 version license dist.integrity --registry=https://registry.npmjs.org/
+npm publish ./react-native-hyper-ui-0.2.1.tgz --access public --registry=https://registry.npmjs.org/
+npm view react-native-hyper-ui@0.2.1 version license dist.integrity --registry=https://registry.npmjs.org/
 ```
 
 Replace the archive and package names if the npm name changes. A registry name and version identify one immutable release; subsequent releases need a new version. Commit version and lockfile changes, and publish only an archive built from the intended release commit.
@@ -78,7 +82,7 @@ Replace the archive and package names if the npm name changes. A registry name a
 
 npm 包名为 `react-native-hyper-ui`，GitHub 仓库为 `luckylca/react-native-hyper-ui`。每次发布前先查询 registry 中的现有版本。
 
-当前版本为 `0.2.0`，采用 MIT。已移除阻止发布的 `private` 配置，并指定官方 npm registry 和 public 访问方式。
+当前版本为 `0.2.1`，采用 MIT。已移除阻止发布的 `private` 配置，并指定官方 npm registry 和 public 访问方式。
 
 1. 在组件仓库运行 `npm ci`、`npm run check:release`、`npm pack`，生成 `.tgz` 安装包。
 2. 将安装包安装到示例项目，运行示例类型检查；原生改动还需构建验证。

@@ -7,7 +7,7 @@ on:
         description: Expected package version
         required: true
         type: string
-        default: '0.2.0'
+        default: '0.2.1'
       dry_run:
         description: Validate and pack without publishing
         required: true

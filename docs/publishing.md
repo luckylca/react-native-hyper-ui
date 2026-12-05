@@ -6,6 +6,26 @@ The npm package name is `react-native-hyper-ui`; the GitHub repository is `lucky
 
 The source version is `0.2.0`, the license is `MIT`, and `publishConfig` targets the official `https://registry.npmjs.org/` registry with public access. Check the registry for existing versions before each release.
 
+## GitHub Actions trusted publishing / GitHub 可信发布
+
+The `Publish to npm` workflow uses GitHub OIDC without a stored npm token or a local CLI login. Configure npm **Settings → Trusted Publisher → GitHub Actions** with:
+
+| Field | Value |
+| --- | --- |
+| Organization or user | `luckylca` |
+| Repository | `react-native-hyper-ui` |
+| Workflow filename | `publish.yml` |
+| Environment | Leave empty |
+| Allowed actions | `npm stage publish`; optionally allow `npm publish` for direct releases |
+
+In **Actions → Publish to npm → Run workflow**, select the release ref and its manifest version. Keep **dry_run** enabled for validation. The workflow checks package identity, runs TypeScript and JS tests, builds an archive and retains it with its integrity. It does not publish on ordinary pushes.
+
+For a new, unpublished version, disable **dry_run** and keep **publication_mode: staged**. GitHub submits that exact archive; the owner then approves it under npm **Settings → Staged Packages**, including two-factor verification. Only an approved version becomes public. Choose **direct** only when the connection permits `npm publish`. A staged version reserves its version number, so inspect existing stages before retrying. A dry run does not validate the npm connection; npm confirms it after the first successful release.
+
+首次在 npm 包设置中保存上表的 GitHub Actions 可信发布连接，并完成账号验证。之后在 **Actions → Publish to npm** 选择发布 ref 和对应版本，保留 **dry_run** 预演；工作流会检查包名、版本、类型和单测，构建并保留安装包及其校验值，普通推送不会发布。
+
+正式发布尚未使用的版本时，关闭 **dry_run**，默认 **staged** 模式会上传同一份已检查的安装包，再由账号所有者在 npm **Settings → Staged Packages** 完成两步验证并批准。批准后版本才公开。只有连接明确允许 `npm publish` 时才使用 **direct**。暂存也会占用版本号，重试前先检查已有记录。预演不会验证 npm 连接，首次成功发布后才完成连接验证。
+
 ## 1. Validate and create the archive
 
 Run these commands in this component repository, using its own dependencies:
